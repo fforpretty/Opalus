@@ -185,6 +185,13 @@ export const enUS = {
   "settings.workspace.writingOutline": "Outline",
   "settings.workspace.writingProperties": "Properties",
   "settings.workspace.focusRing": "Focus ring",
+  "settings.workspace.focusIdle": "Focus session idle",
+  "settings.workspace.focusIdleHint":
+    "A gap longer than this ends the current editing session and starts a new one.",
+  "settings.workspace.focusIdle.1m": "1 minute",
+  "settings.workspace.focusIdle.2m": "2 minutes",
+  "settings.workspace.focusIdle.5m": "5 minutes",
+  "settings.workspace.focusIdle.10m": "10 minutes",
   "settings.workspace.knowledgeFilters": "Filters",
   "settings.workspace.knowledgeEntries": "Entry list",
   "settings.workspace.knowledgeDetail": "Entry detail",
@@ -304,8 +311,7 @@ export const enUS = {
   "statistics.overview.description":
     "Stock counts for the whole workspace, not daily writing activity.",
   "statistics.overview.projects": "Projects",
-  "statistics.overview.projectsByStatus":
-    "Active {active} · On hold {onHold} · Completed {completed} · Archived {archived}",
+  "statistics.overview.projectsByStatusTitle": "Projects by status",
   "statistics.overview.chapters": "Chapters",
   "statistics.overview.words": "Stock characters",
   "statistics.overview.entries": "Knowledge entries",
@@ -321,20 +327,18 @@ export const enUS = {
   "statistics.writingOverview.descriptionProject":
     "This project’s stock total and characters added since tracking began.",
   "statistics.writingOverview.stock": "Current total",
-  "statistics.writingOverview.stockHint":
-    "Saved chapter characters (including Markdown).",
+  "statistics.writingOverview.stockHint": "Saved chapter characters (Markdown)",
   "statistics.writingOverview.todayAdded": "Added today",
   "statistics.writingOverview.weekAdded": "Added this week",
   "statistics.writingOverview.monthAdded": "Added this month",
   "statistics.writingOverview.netLine":
     "Net {net} · removed {removed}",
   "statistics.writingOverview.activeDays": "Active writing days",
-  "statistics.writingOverview.activeDaysHint":
-    "Days with length changes; earlier history is not backfilled.",
+  "statistics.writingOverview.activeDaysHint": "Days with length changes",
 
   "statistics.activityChart.title": "Daily writing activity",
   "statistics.activityChart.hint":
-    "Bar height is characters added that day. Days with no record stay empty, including before tracking began.",
+    "Area shows characters added each day. Days with no record stay flat, including before tracking began.",
   "statistics.activityChart.empty":
     "No writing activity recorded yet. Counts start after you save chapter changes.",
   "statistics.activityChart.range7": "7 days",
@@ -359,9 +363,15 @@ export const enUS = {
   "statistics.focusOverview.activeDaysHint": "Days with recorded effective time.",
 
   "statistics.focusChart.title": "Daily effective editing time",
-  "statistics.focusChart.hint": "Bar height is effective seconds; empty days stay blank.",
+  "statistics.focusChart.hint":
+    "Cell intensity is effective time that day; empty days stay blank.",
   "statistics.focusChart.empty":
     "Nothing recorded yet. Counts start after you edit or chat with Agent.",
+
+  "statistics.donut.total": "Total",
+  "statistics.donut.empty": "Nothing to chart yet.",
+  "statistics.sparkline.activity7": "Added chars · last 7 days",
+  "statistics.sparkline.focus7": "Focus time · last 7 days",
   "statistics.focusChart.range7": "7 days",
   "statistics.focusChart.range30": "30 days",
   "statistics.focusChart.range90": "90 days",
@@ -371,7 +381,7 @@ export const enUS = {
 
   "statistics.focusSessions.title": "Recent editing sessions",
   "statistics.focusSessions.description":
-    "Recent sessions; gaps over 2 minutes start a new one.",
+    "Latest 5 sessions; idle longer than the Settings threshold starts a new one.",
   "statistics.focusSessions.empty": "No sessions yet.",
   "statistics.focusSessions.kindChapter": "Writing",
   "statistics.focusSessions.kindKnowledge": "Knowledge",

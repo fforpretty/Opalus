@@ -122,7 +122,7 @@ The **Agent** panel is a multi-chat column: create or switch chats, then ask abo
 
 ### Statistics
 
-Open **Statistics** in the sidebar for a local progress board: current stock totals, **added today / this week / this month** (length deltas on save), a daily activity chart (7 / 30 / 90 days), **effective editing time** (chapter editing, knowledge editing, and Agent chat typing; 2-minute idle session split), per-project writing and knowledge breakdowns, and a recent-edits list. **Added** and **net** are shown separately from focus time. Workspace (all projects) and per-project scopes are separate. Character activity starts when you save chapter changes; focus time starts when you edit chapters/knowledge or type in Agent chat. Older history is not invented. Chapter character counts use Unicode characters (including Markdown), matching the editor. All counts are local—no cloud analytics.
+Open **Statistics** in the sidebar for a local progress board: current stock totals, **added today / this week / this month** (length deltas on save), a daily activity chart (7 / 30 / 90 days), **effective editing time** (chapter editing, knowledge editing, and Agent chat typing; idle session split defaults to 2 minutes and is adjustable under Settings → Workspace), per-project writing and knowledge breakdowns, and a recent-edits list. **Added** and **net** are shown separately from focus time. Workspace (all projects) and per-project scopes are separate. Character activity starts when you save chapter changes; focus time starts when you edit chapters/knowledge or type in Agent chat. Older history is not invented. Chapter character counts use Unicode characters (including Markdown), matching the editor. All counts are local—no cloud analytics.
 
 ## 4. Knowledge
 

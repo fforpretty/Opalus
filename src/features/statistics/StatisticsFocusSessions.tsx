@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { PageHeader } from "../../components/PageHeader";
 import { useT } from "../../i18n";
 import type { FocusRecentSession } from "../../services/statistics";
@@ -24,6 +25,10 @@ export function StatisticsFocusSessions({
   sessions,
 }: StatisticsFocusSessionsProps) {
   const t = useT();
+  const maxSeconds = useMemo(
+    () => Math.max(1, ...sessions.map((session) => session.active_seconds)),
+    [sessions],
+  );
 
   return (
     <section className="panel statistics-section">
@@ -35,30 +40,46 @@ export function StatisticsFocusSessions({
         <p className="statistics-quiet">{t("statistics.focusSessions.empty")}</p>
       ) : (
         <ul className="statistics-focus-sessions">
-          {sessions.map((session) => (
-            <li key={session.id} className="statistics-focus-sessions__item">
-              <div className="statistics-focus-sessions__main">
-                <span className="statistics-focus-sessions__duration">
-                  {formatFocusDuration(session.active_seconds)}
-                </span>
-                <span className="statistics-focus-sessions__meta">
-                  {formatClock(session.started_at)} →{" "}
-                  {formatClock(session.ended_at)}
-                </span>
-              </div>
-              <span className="statistics-focus-sessions__status">
-                {session.activity_kind === "knowledge"
-                  ? t("statistics.focusSessions.kindKnowledge")
-                  : session.activity_kind === "agent"
-                    ? t("statistics.focusSessions.kindAgent")
-                    : t("statistics.focusSessions.kindChapter")}
-                {" · "}
-                {session.status === "completed"
-                  ? t("statistics.focusSessions.statusCompleted")
-                  : t("statistics.focusSessions.statusInterrupted")}
-              </span>
-            </li>
-          ))}
+          {sessions.map((session) => {
+            const width = Math.round(
+              (session.active_seconds / maxSeconds) * 100,
+            );
+            return (
+              <li key={session.id} className="statistics-focus-sessions__item">
+                <div className="statistics-focus-sessions__main">
+                  <div className="statistics-focus-sessions__headline">
+                    <span className="statistics-focus-sessions__duration">
+                      {formatFocusDuration(session.active_seconds)}
+                    </span>
+                    <span className="statistics-focus-sessions__status">
+                      {session.activity_kind === "knowledge"
+                        ? t("statistics.focusSessions.kindKnowledge")
+                        : session.activity_kind === "agent"
+                          ? t("statistics.focusSessions.kindAgent")
+                          : t("statistics.focusSessions.kindChapter")}
+                      {" · "}
+                      {session.status === "completed"
+                        ? t("statistics.focusSessions.statusCompleted")
+                        : t("statistics.focusSessions.statusInterrupted")}
+                    </span>
+                  </div>
+                  <span className="statistics-focus-sessions__meta">
+                    {formatClock(session.started_at)} →{" "}
+                    {formatClock(session.ended_at)}
+                  </span>
+                  <div
+                    className="statistics-focus-sessions__track"
+                    aria-hidden="true"
+                  >
+                    <div
+                      className="statistics-focus-sessions__fill"
+                      style={{ width: `${width}%` }}
+                    />
+                  </div>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

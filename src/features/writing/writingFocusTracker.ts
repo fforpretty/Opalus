@@ -1,8 +1,11 @@
+import {
+  getFocusIdleThresholdMs,
+  subscribeFocusIdleThresholdMs,
+} from "../../preferences/focusIdleThresholdStore";
 import { persistWritingFocusSegments } from "../../services/statistics";
 import { computeFocusScore } from "./focusScore";
 import {
   closeOpenSession,
-  FOCUS_IDLE_THRESHOLD_MS,
   noteContentChange,
   statusForEndReason,
   type FocusActivityKind,
@@ -66,10 +69,28 @@ function scheduleIdleEnd() {
   if (!openSession) {
     return;
   }
+  const thresholdMs = getFocusIdleThresholdMs();
+  const elapsed = nowMonoMs() - openSession.lastMonoMs;
+  const remaining = Math.max(
+    0,
+    thresholdMs - (Number.isFinite(elapsed) ? elapsed : 0),
+  );
   idleTimer = setTimeout(() => {
     idleTimer = null;
     void endSession("idle");
-  }, FOCUS_IDLE_THRESHOLD_MS);
+  }, remaining);
+}
+
+let idleThresholdUnsub: (() => void) | null = null;
+
+function ensureIdleThresholdSubscription() {
+  if (idleThresholdUnsub || typeof window === "undefined") {
+    return;
+  }
+  idleThresholdUnsub = subscribeFocusIdleThresholdMs(() => {
+    scheduleIdleEnd();
+    notifyLiveListeners();
+  });
 }
 
 function enqueuePersist(segments: FocusPersistSegment[]) {
@@ -103,7 +124,12 @@ export function getFocusLiveSnapshot(nowMs: number = nowMonoMs()): FocusLiveSnap
   return {
     hasSession,
     lastMonoMs,
-    score: computeFocusScore(hasSession, lastMonoMs, nowMs),
+    score: computeFocusScore(
+      hasSession,
+      lastMonoMs,
+      nowMs,
+      getFocusIdleThresholdMs(),
+    ),
   };
 }
 
@@ -120,6 +146,7 @@ export function subscribeFocusLive(listener: FocusLiveListener): () => void {
  */
 export function noteActivity(input: NoteActivityInput): void {
   ensureUnloadHook();
+  ensureIdleThresholdSubscription();
   if (!input.entityId || input.content === input.previousContent) {
     return;
   }
@@ -135,6 +162,7 @@ export function noteActivity(input: NoteActivityInput): void {
     content: input.content,
     monoMs,
     wallMs,
+    idleThresholdMs: getFocusIdleThresholdMs(),
   });
   openSession = result.session;
   enqueuePersist(result.closed);

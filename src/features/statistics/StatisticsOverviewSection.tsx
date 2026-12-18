@@ -2,6 +2,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { useT } from "../../i18n";
 import type { WorkspaceStatistics } from "../../services/statistics";
 import { formatProjectStatus } from "../../types/project";
+import { StatisticsDonut } from "./StatisticsDonut";
 
 type StatisticsOverviewSectionProps = {
   workspace: WorkspaceStatistics;
@@ -14,6 +15,32 @@ export function StatisticsOverviewSection({
 }: StatisticsOverviewSectionProps) {
   const t = useT();
   const { project_counts: counts } = workspace;
+  const statusSlices = [
+    {
+      id: "active",
+      label: t("project.status.active"),
+      value: counts.active,
+      tone: "a" as const,
+    },
+    {
+      id: "on_hold",
+      label: t("project.status.on_hold"),
+      value: counts.on_hold,
+      tone: "b" as const,
+    },
+    {
+      id: "completed",
+      label: t("project.status.completed"),
+      value: counts.completed,
+      tone: "c" as const,
+    },
+    {
+      id: "archived",
+      label: t("project.status.archived"),
+      value: counts.archived,
+      tone: "d" as const,
+    },
+  ];
 
   return (
     <>
@@ -31,14 +58,6 @@ export function StatisticsOverviewSection({
                 counts.completed +
                 counts.archived}
             </dd>
-            <p className="statistics-metrics__hint statistics-metrics__hint--nowrap">
-              {t("statistics.overview.projectsByStatus", {
-                active: String(counts.active),
-                onHold: String(counts.on_hold),
-                completed: String(counts.completed),
-                archived: String(counts.archived),
-              })}
-            </p>
           </div>
           <div className="statistics-metrics__item">
             <dt>{t("statistics.overview.chapters")}</dt>
@@ -57,6 +76,15 @@ export function StatisticsOverviewSection({
             <dd>{workspace.relationship_count}</dd>
           </div>
         </dl>
+
+        <h3 className="statistics-subsection-title">
+          {t("statistics.overview.projectsByStatusTitle")}
+        </h3>
+        <StatisticsDonut
+          slices={statusSlices}
+          ariaLabel={t("statistics.overview.projectsByStatusTitle")}
+          emptyLabel={t("statistics.donut.empty")}
+        />
       </section>
 
       <section className="panel statistics-section">

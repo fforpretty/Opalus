@@ -1,6 +1,7 @@
 import { PageHeader } from "../../components/PageHeader";
 import { useT } from "../../i18n";
 import type { ProjectStatistics } from "../../services/statistics";
+import { StatisticsDonut } from "./StatisticsDonut";
 
 type StatisticsWritingSectionProps = {
   stats: ProjectStatistics;
@@ -15,6 +16,26 @@ export function StatisticsWritingSection({
     1,
     ...writing.volumes.map((volume) => volume.word_count),
   );
+  const statusSlices = [
+    {
+      id: "draft",
+      label: t("chapter.status.draft"),
+      value: writing.chapters_by_status.draft,
+      tone: "a" as const,
+    },
+    {
+      id: "in_progress",
+      label: t("chapter.status.in_progress"),
+      value: writing.chapters_by_status.in_progress,
+      tone: "b" as const,
+    },
+    {
+      id: "completed",
+      label: t("chapter.status.completed"),
+      value: writing.chapters_by_status.completed,
+      tone: "c" as const,
+    },
+  ];
 
   return (
     <section className="panel statistics-section">
@@ -35,17 +56,16 @@ export function StatisticsWritingSection({
           <dt>{t("statistics.writing.chapters")}</dt>
           <dd>{writing.chapter_count}</dd>
         </div>
-        <div className="statistics-metrics__item">
-          <dt>{t("statistics.writing.byStatus")}</dt>
-          <dd className="statistics-metrics__text">
-            {t("statistics.writing.statusBreakdown", {
-              draft: String(writing.chapters_by_status.draft),
-              inProgress: String(writing.chapters_by_status.in_progress),
-              completed: String(writing.chapters_by_status.completed),
-            })}
-          </dd>
-        </div>
       </dl>
+
+      <h3 className="statistics-subsection-title">
+        {t("statistics.writing.byStatus")}
+      </h3>
+      <StatisticsDonut
+        slices={statusSlices}
+        ariaLabel={t("statistics.writing.byStatus")}
+        emptyLabel={t("statistics.donut.empty")}
+      />
 
       {(writing.longest_chapter || writing.shortest_chapter) && (
         <>
@@ -138,10 +158,7 @@ export function StatisticsWritingSection({
                     })}
                   </span>
                 </div>
-                <div
-                  className="statistics-bars__track"
-                  aria-hidden="true"
-                >
+                <div className="statistics-bars__track" aria-hidden="true">
                   <div
                     className="statistics-bars__fill"
                     style={{ width: `${width}%` }}

@@ -1,6 +1,8 @@
+import { useMemo } from "react";
 import { PageHeader } from "../../components/PageHeader";
 import { useT } from "../../i18n";
 import type { WritingFocusStats } from "../../services/statistics";
+import { StatisticsSparkline } from "./StatisticsAreaSeries";
 
 type StatisticsFocusOverviewProps = {
   focus: WritingFocusStats;
@@ -24,6 +26,10 @@ export function StatisticsFocusOverview({
   focus,
 }: StatisticsFocusOverviewProps) {
   const t = useT();
+  const sparkValues = useMemo(
+    () => focus.series_7.map((point) => point.active_seconds),
+    [focus.series_7],
+  );
 
   return (
     <section className="panel statistics-section">
@@ -81,6 +87,15 @@ export function StatisticsFocusOverview({
           </p>
         </div>
       </dl>
+      <div className="statistics-sparkline-row">
+        <span className="statistics-sparkline-row__label">
+          {t("statistics.sparkline.focus7")}
+        </span>
+        <StatisticsSparkline
+          values={sparkValues}
+          ariaLabel={t("statistics.sparkline.focus7")}
+        />
+      </div>
     </section>
   );
 }

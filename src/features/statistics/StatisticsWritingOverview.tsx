@@ -1,6 +1,8 @@
+import { useMemo } from "react";
 import { PageHeader } from "../../components/PageHeader";
 import { useT } from "../../i18n";
 import type { WritingActivityStats } from "../../services/statistics";
+import { StatisticsSparkline } from "./StatisticsAreaSeries";
 
 type StatisticsWritingOverviewProps = {
   totalWordCount: number;
@@ -14,6 +16,10 @@ export function StatisticsWritingOverview({
   variant = "workspace",
 }: StatisticsWritingOverviewProps) {
   const t = useT();
+  const sparkValues = useMemo(
+    () => activity.series_7.map((point) => point.chars_added),
+    [activity.series_7],
+  );
 
   return (
     <section className="panel statistics-section">
@@ -71,6 +77,15 @@ export function StatisticsWritingOverview({
           </p>
         </div>
       </dl>
+      <div className="statistics-sparkline-row">
+        <span className="statistics-sparkline-row__label">
+          {t("statistics.sparkline.activity7")}
+        </span>
+        <StatisticsSparkline
+          values={sparkValues}
+          ariaLabel={t("statistics.sparkline.activity7")}
+        />
+      </div>
     </section>
   );
 }

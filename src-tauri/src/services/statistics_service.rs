@@ -19,7 +19,7 @@ use crate::time_util::{
 };
 
 const RECENT_CHAPTER_LIMIT: usize = 10;
-const RECENT_FOCUS_SESSION_LIMIT: usize = 8;
+const RECENT_FOCUS_SESSION_LIMIT: usize = 5;
 
 fn period_totals(
     connection: &Connection,

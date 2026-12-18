@@ -248,9 +248,11 @@ export function StatisticsPage({
               activity={workspace.activity}
               variant="workspace"
             />
-            <StatisticsActivityChart activity={workspace.activity} />
             <StatisticsFocusOverview focus={workspace.focus} />
-            <StatisticsFocusChart focus={workspace.focus} />
+            <div className="statistics-chart-pair">
+              <StatisticsActivityChart activity={workspace.activity} />
+              <StatisticsFocusChart focus={workspace.focus} />
+            </div>
             <StatisticsFocusSessions sessions={workspace.focus.recent_sessions} />
             <StatisticsOverviewSection
               workspace={workspace}
@@ -281,7 +283,14 @@ export function StatisticsPage({
                   activity={projectStats.activity}
                   variant="project"
                 />
-                <StatisticsActivityChart activity={projectStats.activity} />
+                <StatisticsFocusOverview focus={projectStats.focus} />
+                <div className="statistics-chart-pair">
+                  <StatisticsActivityChart activity={projectStats.activity} />
+                  <StatisticsFocusChart focus={projectStats.focus} />
+                </div>
+                <StatisticsFocusSessions
+                  sessions={projectStats.focus.recent_sessions}
+                />
                 <StatisticsWritingSection stats={projectStats} />
                 <StatisticsKnowledgeSection stats={projectStats} />
                 <StatisticsActivitySection items={recentItems} />

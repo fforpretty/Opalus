@@ -45,6 +45,14 @@ import {
   subscribeFindCaseSensitive,
 } from "../preferences/findCaseSensitiveStore";
 import {
+  FOCUS_IDLE_THRESHOLD_PRESETS_MS,
+  getFocusIdleThresholdMs,
+  isFocusIdleThresholdMs,
+  setAndPersistFocusIdleThresholdMs,
+  subscribeFocusIdleThresholdMs,
+  type FocusIdleThresholdMs,
+} from "../preferences/focusIdleThresholdStore";
+import {
   getFocusRingVisible,
   setAndPersistFocusRingVisible,
   subscribeFocusRingVisible,
@@ -108,6 +116,16 @@ const AUTOSAVE_DELAY_LABEL_KEYS: Record<AutosaveDelayMs, MessageKey> = {
   10000: "settings.editor.autosaveDelay.10s",
 };
 
+const FOCUS_IDLE_THRESHOLD_LABEL_KEYS: Record<
+  FocusIdleThresholdMs,
+  MessageKey
+> = {
+  60000: "settings.workspace.focusIdle.1m",
+  120000: "settings.workspace.focusIdle.2m",
+  300000: "settings.workspace.focusIdle.5m",
+  600000: "settings.workspace.focusIdle.10m",
+};
+
 type SettingsSectionId =
   | "general"
   | "editor"
@@ -149,6 +167,9 @@ export function SettingsPage({
   );
   const [focusRingVisible, setFocusRingVisible] = useState(() =>
     getFocusRingVisible(),
+  );
+  const [focusIdleThresholdMs, setFocusIdleThresholdMs] = useState(() =>
+    getFocusIdleThresholdMs(),
   );
   const [layoutResetFlash, setLayoutResetFlash] = useState(false);
   const [agentPanelExpanded, setAgentPanelExpanded] = useState(() =>
@@ -202,6 +223,10 @@ export function SettingsPage({
 
   useEffect(() => {
     return subscribeFocusRingVisible(setFocusRingVisible);
+  }, []);
+
+  useEffect(() => {
+    return subscribeFocusIdleThresholdMs(setFocusIdleThresholdMs);
   }, []);
 
   useEffect(() => {
@@ -569,6 +594,27 @@ export function SettingsPage({
                       setAndPersistFocusRingVisible(value)
                     }
                   />
+                  <SettingsSelectRow
+                    label={t("settings.workspace.focusIdle")}
+                    hint={t("settings.workspace.focusIdleHint")}
+                  >
+                    <select
+                      value={String(focusIdleThresholdMs)}
+                      aria-label={t("settings.workspace.focusIdle")}
+                      onChange={(event) => {
+                        const parsed = Number(event.target.value);
+                        if (isFocusIdleThresholdMs(parsed)) {
+                          setAndPersistFocusIdleThresholdMs(parsed);
+                        }
+                      }}
+                    >
+                      {FOCUS_IDLE_THRESHOLD_PRESETS_MS.map((ms) => (
+                        <option key={ms} value={String(ms)}>
+                          {t(FOCUS_IDLE_THRESHOLD_LABEL_KEYS[ms])}
+                        </option>
+                      ))}
+                    </select>
+                  </SettingsSelectRow>
                 </div>
               </div>
               <div className="settings-subsection">
