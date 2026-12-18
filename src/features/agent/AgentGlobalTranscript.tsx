@@ -146,6 +146,49 @@ export function AgentGlobalTranscript({
     >
       <ul className="agent-transcript__list">
         {visible.map((row) => {
+          if (row.kind === "op_group") {
+            // Successful WRITEs fold into the single Keep/Undo review bubble.
+            if (foldOkOpsIntoReview) {
+              return null;
+            }
+            return (
+              <li
+                key={`op-group-${row.journalIndex}`}
+                className="agent-transcript__item"
+                data-kind="op"
+                data-tone="ok"
+              >
+                <span className="agent-transcript__role">
+                  {t("agent.transcript.operation")}
+                </span>
+                <details className="agent-transcript__bubble agent-transcript__bubble--op agent-transcript__bubble--op-ok agent-transcript__op-group">
+                  <summary className="agent-transcript__op-group-summary">
+                    {t("agent.transcript.opGroupDone", {
+                      count: String(row.ops.length),
+                    })}
+                  </summary>
+                  <ul className="agent-transcript__op-group-list">
+                    {row.ops.map((op) => {
+                      const summary =
+                        op.entry.summary?.trim() ||
+                        t("agent.transcript.toolFallback", {
+                          tool: op.entry.tool_id,
+                        });
+                      return (
+                        <li
+                          key={`op-${op.journalIndex}`}
+                          className="agent-transcript__op-group-item"
+                        >
+                          {t("agent.transcript.opDone", { summary })}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              </li>
+            );
+          }
+
           if (row.kind === "proposal") {
             const isPendingCard =
               pendingProposal != null &&

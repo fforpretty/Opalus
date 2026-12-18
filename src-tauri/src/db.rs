@@ -64,6 +64,10 @@ const MIGRATIONS: &[(&str, &str)] = &[
         "0013_builtin_knowledge_schemas",
         include_str!("../migrations/0013_builtin_knowledge_schemas.sql"),
     ),
+    (
+        "0014_writing_day_stats",
+        include_str!("../migrations/0014_writing_day_stats.sql"),
+    ),
 ];
 
 /// Known migration version ids in apply order (derived from [`MIGRATIONS`], not a second list).
@@ -188,6 +192,8 @@ fn open_and_migrate_inner(path: &Path) -> Result<Connection, AppError> {
     let connection = Connection::open(path)?;
     configure_connection(&connection, DbBackend::File)?;
     apply_migrations(&connection)?;
+    // One-shot correction for legacy rows; not re-run on every Statistics open.
+    crate::repositories::chapter_repository::backfill_word_counts(&connection)?;
     run_startup_integrity_check(&connection)?;
     Ok(connection)
 }
@@ -197,6 +203,7 @@ pub fn open_memory_migrated() -> Result<Connection, AppError> {
     let connection = Connection::open_in_memory()?;
     configure_connection(&connection, DbBackend::Memory)?;
     apply_migrations(&connection)?;
+    crate::repositories::chapter_repository::backfill_word_counts(&connection)?;
     run_startup_integrity_check(&connection)?;
     Ok(connection)
 }

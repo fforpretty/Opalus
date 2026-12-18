@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { EmptyState } from "../components/EmptyState";
-import { PageHeader } from "../components/PageHeader";
 import { subscribeAgentDataChanged } from "../features/agent/agentDataChanged";
+import { StatisticsActivityChart } from "../features/statistics/StatisticsActivityChart";
 import { StatisticsActivitySection } from "../features/statistics/StatisticsActivitySection";
 import { StatisticsKnowledgeSection } from "../features/statistics/StatisticsKnowledgeSection";
 import { StatisticsOverviewSection } from "../features/statistics/StatisticsOverviewSection";
+import { StatisticsWritingOverview } from "../features/statistics/StatisticsWritingOverview";
 import { StatisticsWritingSection } from "../features/statistics/StatisticsWritingSection";
 import { useT } from "../i18n";
 import { listProjects } from "../services/projects";
@@ -20,11 +21,12 @@ import {
 } from "../services/statistics";
 import type { Project } from "../types/project";
 
-const ALL_PROJECTS = "__all__";
-const ACTIVITY_LIMIT = 20;
+const ACTIVITY_LIMIT = 5;
+
+type StatsScope = "workspace" | "project";
 
 type StatisticsPageProps = {
-  /** Last Writing workspace project — preferred default selection. */
+  /** Last Writing workspace project — preferred when opening Project scope. */
   preferredProjectId?: string | null;
 };
 
@@ -33,7 +35,8 @@ export function StatisticsPage({
 }: StatisticsPageProps) {
   const t = useT();
   const [projects, setProjects] = useState<Project[]>([]);
-  const [selectedKey, setSelectedKey] = useState<string>(ALL_PROJECTS);
+  const [scope, setScope] = useState<StatsScope>("workspace");
+  const [projectId, setProjectId] = useState<string | null>(null);
   const [workspace, setWorkspace] = useState<WorkspaceStatistics | null>(null);
   const [projectStats, setProjectStats] = useState<ProjectStatistics | null>(
     null,
@@ -43,6 +46,25 @@ export function StatisticsPage({
   const [loadFailed, setLoadFailed] = useState(false);
   const [initialized, setInitialized] = useState(false);
 
+  const pickDefaultProjectId = useCallback(
+    (rows: Project[]) => {
+      if (
+        preferredProjectId &&
+        rows.some((project) => project.id === preferredProjectId)
+      ) {
+        return preferredProjectId;
+      }
+      if (rows.length === 0) {
+        return null;
+      }
+      const sorted = [...rows].sort((a, b) =>
+        b.updated_at.localeCompare(a.updated_at),
+      );
+      return sorted[0]?.id ?? null;
+    },
+    [preferredProjectId],
+  );
+
   const refresh = useCallback(async () => {
     setLoading(true);
     setLoadFailed(false);
@@ -50,39 +72,30 @@ export function StatisticsPage({
       const rows = await listProjects(true);
       setProjects(rows);
 
-      let effectiveKey = selectedKey;
+      let nextProjectId = projectId;
       if (!initialized) {
-        if (
-          preferredProjectId &&
-          rows.some((project) => project.id === preferredProjectId)
-        ) {
-          effectiveKey = preferredProjectId;
-        } else if (rows.length > 0) {
-          const sorted = [...rows].sort((a, b) =>
-            b.updated_at.localeCompare(a.updated_at),
-          );
-          effectiveKey = sorted[0]?.id ?? ALL_PROJECTS;
-        } else {
-          effectiveKey = ALL_PROJECTS;
-        }
-        setSelectedKey(effectiveKey);
+        nextProjectId = pickDefaultProjectId(rows);
+        setProjectId(nextProjectId);
         setInitialized(true);
       } else if (
-        selectedKey !== ALL_PROJECTS &&
-        !rows.some((project) => project.id === selectedKey)
+        nextProjectId !== null &&
+        !rows.some((project) => project.id === nextProjectId)
       ) {
-        effectiveKey = ALL_PROJECTS;
-        setSelectedKey(ALL_PROJECTS);
+        nextProjectId = pickDefaultProjectId(rows);
+        setProjectId(nextProjectId);
+        if (nextProjectId === null) {
+          setScope("workspace");
+        }
       }
 
-      const projectId =
-        effectiveKey === ALL_PROJECTS ? null : effectiveKey;
+      const activeProjectId =
+        scope === "project" ? nextProjectId : null;
 
       const [workspaceResult, projectResult, recentResult] =
         await Promise.all([
           getWorkspaceStatistics(),
-          projectId
-            ? getProjectStatistics(projectId)
+          activeProjectId
+            ? getProjectStatistics(activeProjectId)
             : Promise.resolve(null),
           listRecentlyEdited(ACTIVITY_LIMIT),
         ]);
@@ -90,8 +103,8 @@ export function StatisticsPage({
       setWorkspace(workspaceResult);
       setProjectStats(projectResult);
       setRecentItems(
-        projectId
-          ? recentResult.filter((item) => item.project_id === projectId)
+        activeProjectId
+          ? recentResult.filter((item) => item.project_id === activeProjectId)
           : recentResult,
       );
     } catch {
@@ -102,7 +115,7 @@ export function StatisticsPage({
     } finally {
       setLoading(false);
     }
-  }, [initialized, preferredProjectId, selectedKey]);
+  }, [initialized, pickDefaultProjectId, projectId, scope]);
 
   useEffect(() => {
     void refresh();
@@ -116,44 +129,88 @@ export function StatisticsPage({
     [refresh],
   );
 
-  const selectedProjectId =
-    selectedKey === ALL_PROJECTS ? null : selectedKey;
+  const selectedProject = useMemo(
+    () => projects.find((project) => project.id === projectId) ?? null,
+    [projects, projectId],
+  );
+
+  function openProjectScope(nextId: string) {
+    setProjectId(nextId);
+    setScope("project");
+  }
 
   return (
     <div className="page-stack statistics-page">
-      <PageHeader
-        title={t("statistics.title")}
-        description={t("statistics.lede")}
-      />
-
-      <div className="statistics-toolbar">
-        <label className="statistics-toolbar__field">
-          <span className="statistics-toolbar__label">
-            {t("statistics.projectFilter")}
-          </span>
-          <select
-            value={selectedKey}
-            disabled={loading && !initialized}
-            onChange={(event) => setSelectedKey(event.target.value)}
-          >
-            <option value={ALL_PROJECTS}>
-              {t("statistics.projectFilter.all")}
-            </option>
-            {projects.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          type="button"
-          className="button--quiet button--sm"
-          disabled={loading}
-          onClick={() => void refresh()}
+      <div className="statistics-chrome">
+        <div
+          className="statistics-scope-tabs"
+          role="tablist"
+          aria-label={t("statistics.scope.aria")}
         >
-          {t("statistics.refresh")}
-        </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={scope === "workspace"}
+            className={
+              scope === "workspace"
+                ? "statistics-scope-tabs__btn is-active"
+                : "statistics-scope-tabs__btn"
+            }
+            onClick={() => setScope("workspace")}
+          >
+            {t("statistics.scope.workspace")}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={scope === "project"}
+            className={
+              scope === "project"
+                ? "statistics-scope-tabs__btn is-active"
+                : "statistics-scope-tabs__btn"
+            }
+            onClick={() => setScope("project")}
+          >
+            {t("statistics.scope.project")}
+          </button>
+        </div>
+
+        <div className="statistics-chrome__actions">
+          {scope === "project" ? (
+            <label className="statistics-toolbar__field">
+              <span className="statistics-toolbar__label">
+                {t("statistics.projectFilter")}
+              </span>
+              <select
+                value={projectId ?? ""}
+                disabled={loading && !initialized}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (value) {
+                    setProjectId(value);
+                  }
+                }}
+              >
+                {projects.length === 0 ? (
+                  <option value="">{t("statistics.projectFilter.none")}</option>
+                ) : null}
+                {projects.map((project) => (
+                  <option key={project.id} value={project.id}>
+                    {project.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <button
+            type="button"
+            className="button--quiet button--sm"
+            disabled={loading}
+            onClick={() => void refresh()}
+          >
+            {t("statistics.refresh")}
+          </button>
+        </div>
       </div>
 
       {loading ? <p className="status">{t("statistics.loading")}</p> : null}
@@ -169,23 +226,68 @@ export function StatisticsPage({
       ) : null}
 
       {!loading && !loadFailed && projects.length > 0 && workspace ? (
-        <>
-          {selectedProjectId === null ? (
+        scope === "workspace" ? (
+          <div className="statistics-region">
+            <div className="statistics-region__banner">
+              <p className="statistics-region__kicker">
+                {t("statistics.scope.workspace")}
+              </p>
+              <h3 className="statistics-region__title">
+                {t("statistics.workspace.bannerTitle")}
+              </h3>
+              <p className="statistics-region__lede">
+                {t("statistics.workspace.bannerLede")}
+              </p>
+            </div>
+
+            <StatisticsWritingOverview
+              totalWordCount={workspace.total_word_count}
+              activity={workspace.activity}
+              variant="workspace"
+            />
+            <StatisticsActivityChart activity={workspace.activity} />
             <StatisticsOverviewSection
               workspace={workspace}
-              onSelectProject={(projectId) => setSelectedKey(projectId)}
+              onSelectProject={openProjectScope}
             />
-          ) : null}
+            <StatisticsActivitySection items={recentItems} />
+          </div>
+        ) : (
+          <div className="statistics-region">
+            <div className="statistics-region__banner">
+              <p className="statistics-region__kicker">
+                {t("statistics.scope.project")}
+              </p>
+              <h3 className="statistics-region__title">
+                {selectedProject?.name ??
+                  projectStats?.project_name ??
+                  t("statistics.project.untitled")}
+              </h3>
+              <p className="statistics-region__lede">
+                {t("statistics.project.bannerLede")}
+              </p>
+            </div>
 
-          {selectedProjectId !== null && projectStats ? (
-            <>
-              <StatisticsWritingSection stats={projectStats} />
-              <StatisticsKnowledgeSection stats={projectStats} />
-            </>
-          ) : null}
-
-          <StatisticsActivitySection items={recentItems} />
-        </>
+            {projectId && projectStats ? (
+              <>
+                <StatisticsWritingOverview
+                  totalWordCount={projectStats.writing.total_word_count}
+                  activity={projectStats.activity}
+                  variant="project"
+                />
+                <StatisticsActivityChart activity={projectStats.activity} />
+                <StatisticsWritingSection stats={projectStats} />
+                <StatisticsKnowledgeSection stats={projectStats} />
+                <StatisticsActivitySection items={recentItems} />
+              </>
+            ) : (
+              <EmptyState
+                title={t("statistics.project.emptyTitle")}
+                description={t("statistics.project.emptyDescription")}
+              />
+            )}
+          </div>
+        )
       ) : null}
     </div>
   );

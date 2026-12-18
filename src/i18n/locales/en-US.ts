@@ -274,32 +274,74 @@ export const enUS = {
   "nav.knowledge": "Knowledge",
   "nav.knowledge.description": "Characters, places, and lore",
   "nav.statistics": "Statistics",
-  "nav.statistics.description": "Local writing and knowledge progress",
+  "nav.statistics.description":
+    "Review writing progress, knowledge scale, and recent edits.",
   "nav.settings": "Settings",
   "nav.settings.description": "Appearance, editor, and data",
 
-  "statistics.title": "Statistics",
-  "statistics.lede":
-    "Progress from your local library only — no cloud analytics.",
+  "statistics.scope.aria": "Statistics scope",
+  "statistics.scope.workspace": "Workspace",
+  "statistics.scope.project": "Project",
+  "statistics.workspace.bannerTitle": "All projects",
+  "statistics.workspace.bannerLede":
+    "Totals and writing activity across every project.",
+  "statistics.project.bannerLede":
+    "Writing, knowledge, and activity for the selected project only.",
+  "statistics.project.untitled": "Project",
+  "statistics.project.emptyTitle": "Choose a project",
+  "statistics.project.emptyDescription":
+    "Select a project above to see its writing and knowledge statistics.",
   "statistics.projectFilter": "Project",
-  "statistics.projectFilter.all": "All projects",
+  "statistics.projectFilter.none": "No projects",
   "statistics.refresh": "Refresh",
   "statistics.loading": "Loading statistics…",
   "statistics.empty.title": "No projects yet",
   "statistics.empty.description":
     "Create a writing project to see structure, word counts, and knowledge totals here.",
 
-  "statistics.overview.title": "Workspace overview",
+  "statistics.overview.title": "Library snapshot",
+  "statistics.overview.description":
+    "Stock counts for the whole workspace, not daily writing activity.",
   "statistics.overview.projects": "Projects",
   "statistics.overview.projectsByStatus":
     "Active {active} · On hold {onHold} · Completed {completed} · Archived {archived}",
   "statistics.overview.chapters": "Chapters",
-  "statistics.overview.words": "Characters (words)",
+  "statistics.overview.words": "Stock characters",
   "statistics.overview.entries": "Knowledge entries",
   "statistics.overview.relationships": "Relationships",
   "statistics.overview.projectsTable": "Projects",
-  "statistics.overview.projectsTableHint": "Select a row to open that project’s detail.",
+  "statistics.overview.projectsTableHint":
+    "Open a row to switch into that project’s statistics.",
   "statistics.overview.noProjects": "No projects to summarize.",
+
+  "statistics.writingOverview.title": "Writing overview",
+  "statistics.writingOverview.description":
+    "Workspace stock total and characters added since tracking began.",
+  "statistics.writingOverview.descriptionProject":
+    "This project’s stock total and characters added since tracking began.",
+  "statistics.writingOverview.stock": "Current total",
+  "statistics.writingOverview.stockHint":
+    "Characters in saved chapter bodies, including Markdown markers.",
+  "statistics.writingOverview.todayAdded": "Added today",
+  "statistics.writingOverview.weekAdded": "Added this week",
+  "statistics.writingOverview.monthAdded": "Added this month",
+  "statistics.writingOverview.netLine":
+    "Net {net} · removed {removed}",
+  "statistics.writingOverview.activeDays": "Active writing days",
+  "statistics.writingOverview.activeDaysHint":
+    "Days with recorded length changes after tracking started. Earlier history is not backfilled.",
+
+  "statistics.activityChart.title": "Daily writing activity",
+  "statistics.activityChart.hint":
+    "Bar height is characters added that day. Days with no record stay empty, including before tracking began.",
+  "statistics.activityChart.empty":
+    "No writing activity recorded yet. Counts start after you save chapter changes.",
+  "statistics.activityChart.range7": "7 days",
+  "statistics.activityChart.range30": "30 days",
+  "statistics.activityChart.range90": "90 days",
+  "statistics.activityChart.dayTooltip":
+    "{day}: added {added}, net {net}",
+  "statistics.activityChart.span": "{start} → {end}",
 
   "statistics.col.project": "Project",
   "statistics.col.status": "Status",
@@ -307,13 +349,20 @@ export const enUS = {
   "statistics.col.words": "Characters",
   "statistics.col.entries": "Entries",
 
-  "statistics.writing.title": "Writing",
+  "statistics.writing.title": "Writing structure",
+  "statistics.writing.description":
+    "Volumes, chapters, and length distribution for this project.",
   "statistics.writing.words": "Total characters",
   "statistics.writing.volumes": "Volumes",
   "statistics.writing.chapters": "Chapters",
   "statistics.writing.byStatus": "By status",
   "statistics.writing.statusBreakdown":
     "Draft {draft} · In progress {inProgress} · Completed {completed}",
+  "statistics.writing.extremes": "Longest & shortest chapters",
+  "statistics.writing.longest": "Longest",
+  "statistics.writing.shortest": "Shortest",
+  "statistics.writing.extremeMeta": "{words} characters",
+  "statistics.writing.distribution": "Chapter length distribution",
   "statistics.writing.byVolume": "By volume",
   "statistics.writing.volumeMeta": "{words} characters · {chapters} chapters",
   "statistics.writing.noVolumes": "No volumes in this project.",
@@ -327,14 +376,18 @@ export const enUS = {
   "statistics.knowledge.taggedEntries": "{count} entries have at least one tag",
   "statistics.knowledge.relationships": "Relationships",
   "statistics.knowledge.pendingSuggestions": "{count} pending suggestions",
+  "statistics.knowledge.chapterEntryLinks": "Chapter ↔ entry links",
+  "statistics.knowledge.chapterEntryLinksHint":
+    "Formal relationships between chapters and knowledge entries.",
   "statistics.knowledge.entryChars": "Entry body characters",
-  "statistics.knowledge.entryCharsHint": "Secondary total — not the writing KPI.",
+  "statistics.knowledge.entryCharsHint":
+    "Secondary total. Not counted toward writing characters.",
   "statistics.knowledge.byType": "By type",
   "statistics.knowledge.noTypes": "No knowledge types to show.",
 
-  "statistics.activity.title": "Recent activity",
+  "statistics.activity.title": "Recent edits",
   "statistics.activity.description":
-    "Latest chapter and knowledge edits in the current filter.",
+    "Latest chapter and knowledge edits. Not daily writing totals.",
   "statistics.activity.empty": "Nothing edited recently.",
   "nav.aria.primary": "Primary",
   "nav.resize": "Resize navigation",
@@ -408,6 +461,7 @@ export const enUS = {
   "agent.transcript.opResolved": "{status} — {summary}",
   "agent.transcript.opDone": "Done — {summary}",
   "agent.transcript.opFailed": "Failed — {summary}",
+  "agent.transcript.opGroupDone": "{count} operations completed",
   "agent.transcript.proposal": "Awaiting confirm: {summary}",
   "agent.transcript.proposalResolved": "Proposal: {status}",
   "agent.transcript.proposalStatus.pending": "Awaiting confirm",

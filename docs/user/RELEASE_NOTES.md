@@ -1,5 +1,53 @@
 # OPALUS — Release Notes
 
+## v0.4.5 Early Access (Windows x64)
+
+**Installer:** `OPALUS_0.4.5_x64-setup.exe`  
+**Compared to:** v0.4.2
+
+### Highlights
+
+- **Writing activity** — Statistics tracks length deltas on chapter save (added / net by local calendar day). Overview shows today / this week / this month; a daily chart covers 7 / 30 / 90 days. Workspace (all projects) and per-project scopes are separate. Activity begins after this feature is available—older history is not invented.
+- **Agent operations** — Consecutive successful write operations fold into one collapsible bubble instead of flooding the transcript.
+
+### Install
+
+1. Download **`OPALUS_0.4.5_x64-setup.exe`** from this Release.
+2. Run the installer. Unsigned build: if SmartScreen appears, use **More info → Run anyway** only if you trust this official Release.
+3. WebView2 is required; first install may need network if WebView2 is missing.
+
+### Notes
+
+- Still Early Access: no code signing, no auto-updater, no cloud sync.
+- Writing activity and statistics remain local-database only.
+- Full behavior: [`USER_GUIDE.md`](./USER_GUIDE.md) · gaps: [`LIMITATIONS.md`](./LIMITATIONS.md) · help: [`TROUBLESHOOTING.md`](./TROUBLESHOOTING.md)
+
+---
+
+## v0.4.5 Early Access（简体中文）
+
+**安装包：** `OPALUS_0.4.5_x64-setup.exe`  
+**相对版本：** v0.4.2
+
+### 主要更新
+
+- **写作活动** — 统计页按章节保存时的字数增减记录本机日历日活动（新增 / 净增）。总览展示今日 / 本周 / 本月；日更图支持 7 / 30 / 90 天。工作区（全部项目）与单项目范围分开。活动从本功能可用后开始累计，不伪造历史。
+- **Agent 操作** — 连续成功的写入操作收成一个可折叠气泡，避免对话里逐条刷屏。
+
+### 安装
+
+1. 从本 Release 下载 **`OPALUS_0.4.5_x64-setup.exe`**。
+2. 运行安装程序。未签名：若出现 SmartScreen，仅在确认来自本仓库官方 Release 时选择 **更多信息 → 仍要运行**。
+3. 需要 WebView2；若本机没有，首次安装可能需联网下载。
+
+### 说明
+
+- 仍为 Early Access：无代码签名、无自动更新、无云同步。
+- 写作活动与统计仍仅来自本机数据库。
+- 完整说明：[`USER_GUIDE.md`](./USER_GUIDE.md) · 限制：[`LIMITATIONS.md`](./LIMITATIONS.md) · 排障：[`TROUBLESHOOTING.md`](./TROUBLESHOOTING.md)
+
+---
+
 ## v0.4.2 Early Access (Windows x64)
 
 **Installer:** `OPALUS_0.4.2_x64-setup.exe`  

@@ -139,6 +139,106 @@ describe("buildTranscriptVisibleRows", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.kind).toBe("proposal");
   });
+
+  it("groups consecutive successful write ops into one foldable row", () => {
+    const entries: AgentJournalEntry[] = [
+      { kind: "user_message", text: "extract" },
+      {
+        kind: "tool_result",
+        call_id: "c1",
+        tool_id: "create_knowledge_entry",
+        ok: true,
+        payload: {},
+        summary: "Create knowledge entry '达西'",
+      },
+      {
+        kind: "tool_result",
+        call_id: "c2",
+        tool_id: "create_knowledge_entry",
+        ok: true,
+        payload: {},
+        summary: "Create knowledge entry '克拉拉'",
+      },
+      {
+        kind: "tool_result",
+        call_id: "c3",
+        tool_id: "create_knowledge_entry",
+        ok: true,
+        payload: {},
+        summary: "Create knowledge entry '托尔'",
+      },
+      { kind: "final_answer", text: "Done." },
+    ];
+    const rows = buildTranscriptVisibleRows(entries);
+    expect(rows).toHaveLength(3);
+    expect(rows[1]).toMatchObject({
+      kind: "op_group",
+      ops: [
+        { entry: { summary: "Create knowledge entry '达西'" } },
+        { entry: { summary: "Create knowledge entry '克拉拉'" } },
+        { entry: { summary: "Create knowledge entry '托尔'" } },
+      ],
+    });
+  });
+
+  it("keeps a single successful write as its own bubble", () => {
+    const entries: AgentJournalEntry[] = [
+      {
+        kind: "tool_result",
+        call_id: "c1",
+        tool_id: "create_tag",
+        ok: true,
+        payload: {},
+        summary: "Create tag 'foo'",
+      },
+    ];
+    const rows = buildTranscriptVisibleRows(entries);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.kind).toBe("journal");
+  });
+
+  it("breaks the group on a failed write", () => {
+    const entries: AgentJournalEntry[] = [
+      {
+        kind: "tool_result",
+        call_id: "c1",
+        tool_id: "create_knowledge_entry",
+        ok: true,
+        payload: {},
+        summary: "Create A",
+      },
+      {
+        kind: "tool_result",
+        call_id: "c2",
+        tool_id: "create_knowledge_entry",
+        ok: false,
+        payload: {},
+        summary: "Create B",
+      },
+      {
+        kind: "tool_result",
+        call_id: "c3",
+        tool_id: "create_knowledge_entry",
+        ok: true,
+        payload: {},
+        summary: "Create C",
+      },
+      {
+        kind: "tool_result",
+        call_id: "c4",
+        tool_id: "create_knowledge_entry",
+        ok: true,
+        payload: {},
+        summary: "Create D",
+      },
+    ];
+    const rows = buildTranscriptVisibleRows(entries);
+    expect(rows.map((row) => row.kind)).toEqual([
+      "journal",
+      "journal",
+      "op_group",
+    ]);
+  });
 });
 
 describe("proposalOutcomeTone", () => {

@@ -28,7 +28,7 @@ Related reading: [`USER_GUIDE.md`](./USER_GUIDE.md), [`LIMITATIONS.md`](./LIMITA
 
 ### Installer fails or app will not start after install
 
-1. Confirm you downloaded **`OPALUS_0.4.2_x64-setup.exe`** (Windows x64).
+1. Confirm you downloaded **`OPALUS_0.4.5_x64-setup.exe`** (Windows x64).
 2. **WebView2:** The UI requires the WebView2 runtime. Installers use Tauri’s **download bootstrapper** (`silent`). On a PC **without** WebView2, the first install may need **network access**. Install [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) manually if the bootstrapper cannot run offline.
 3. Retry install as a normal interactive user (not a locked-down service account).
 4. Check `%LOCALAPPDATA%\com.opalus.app\logs\` after a failed launch (Release builds do not rely on a console window).

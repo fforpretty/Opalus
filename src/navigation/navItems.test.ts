@@ -12,6 +12,7 @@ describe("localized navigation", () => {
       "home",
       "writing",
       "knowledge",
+      "statistics",
       "settings",
     ]);
   });
@@ -22,6 +23,7 @@ describe("localized navigation", () => {
       "Home",
       "Writing",
       "Knowledge",
+      "Statistics",
       "Settings",
     ]);
     expect(getNavItem("home", "en-US")).toEqual({
@@ -39,6 +41,7 @@ describe("localized navigation", () => {
       "首页",
       "写作",
       "知识库",
+      "统计",
       "设置",
     ]);
     expect(getNavItem("knowledge", "zh-Hans").description).toBe(

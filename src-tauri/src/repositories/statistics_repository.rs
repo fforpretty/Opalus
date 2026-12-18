@@ -2,8 +2,9 @@ use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::error::AppError;
 use crate::models::{
-    ChapterStatus, ChapterStatusCounts, KnowledgeTypeCount, ProjectStatisticsSummary,
-    ProjectStatus, ProjectStatusCounts, RecentChapterStat, VolumeWordCount,
+    ChapterStatus, ChapterStatusCounts, ChapterWordBucket, ChapterWordExtreme, KnowledgeTypeCount,
+    ProjectStatisticsSummary, ProjectStatus, ProjectStatusCounts, RecentChapterStat,
+    VolumeWordCount,
 };
 
 pub fn count_projects_by_status(connection: &Connection) -> Result<ProjectStatusCounts, AppError> {
@@ -234,6 +235,118 @@ pub fn list_recent_chapters(
         out.push(row?);
     }
     Ok(out)
+}
+
+pub fn longest_chapter(
+    connection: &Connection,
+    project_id: &str,
+) -> Result<Option<ChapterWordExtreme>, AppError> {
+    let row = connection
+        .query_row(
+            "SELECT id, title, word_count FROM chapters
+             WHERE project_id = ?1
+             ORDER BY word_count DESC, title COLLATE NOCASE ASC
+             LIMIT 1",
+            params![project_id],
+            |row| {
+                Ok(ChapterWordExtreme {
+                    id: row.get(0)?,
+                    title: row.get(1)?,
+                    word_count: row.get(2)?,
+                })
+            },
+        )
+        .optional()?;
+    Ok(row)
+}
+
+pub fn shortest_chapter(
+    connection: &Connection,
+    project_id: &str,
+) -> Result<Option<ChapterWordExtreme>, AppError> {
+    let row = connection
+        .query_row(
+            "SELECT id, title, word_count FROM chapters
+             WHERE project_id = ?1
+             ORDER BY word_count ASC, title COLLATE NOCASE ASC
+             LIMIT 1",
+            params![project_id],
+            |row| {
+                Ok(ChapterWordExtreme {
+                    id: row.get(0)?,
+                    title: row.get(1)?,
+                    word_count: row.get(2)?,
+                })
+            },
+        )
+        .optional()?;
+    Ok(row)
+}
+
+/// Fixed buckets for chapter word-count distribution (Unicode chars).
+pub fn chapter_word_buckets(
+    connection: &Connection,
+    project_id: &str,
+) -> Result<Vec<ChapterWordBucket>, AppError> {
+    let mut counts = [0i64; 5];
+    let mut stmt = connection.prepare(
+        "SELECT word_count FROM chapters WHERE project_id = ?1",
+    )?;
+    let rows = stmt.query_map(params![project_id], |row| row.get::<_, i64>(0))?;
+    for row in rows {
+        let n = row?;
+        let idx = if n <= 0 {
+            0
+        } else if n <= 500 {
+            1
+        } else if n <= 2_000 {
+            2
+        } else if n <= 5_000 {
+            3
+        } else {
+            4
+        };
+        counts[idx] += 1;
+    }
+    Ok(vec![
+        ChapterWordBucket {
+            label: "0".to_string(),
+            count: counts[0],
+        },
+        ChapterWordBucket {
+            label: "1–500".to_string(),
+            count: counts[1],
+        },
+        ChapterWordBucket {
+            label: "501–2000".to_string(),
+            count: counts[2],
+        },
+        ChapterWordBucket {
+            label: "2001–5000".to_string(),
+            count: counts[3],
+        },
+        ChapterWordBucket {
+            label: "5001+".to_string(),
+            count: counts[4],
+        },
+    ])
+}
+
+pub fn count_chapter_entry_relationships(
+    connection: &Connection,
+    project_id: &str,
+) -> Result<i64, AppError> {
+    let count: i64 = connection.query_row(
+        "SELECT COUNT(*) FROM relationships
+         WHERE project_id = ?1
+           AND (
+             (source_type = 'chapter' AND target_type = 'knowledge_entry')
+             OR (source_type = 'knowledge_entry' AND target_type = 'chapter')
+           )",
+        params![project_id],
+        |row| row.get(0),
+    )?;
+    Ok(count)
 }
 
 pub fn count_project_entries(connection: &Connection, project_id: &str) -> Result<i64, AppError> {

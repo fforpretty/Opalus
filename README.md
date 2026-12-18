@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**v0.4.2 Early Access** — a desktop writing and knowledge workspace for novelists and long-form writers.
+**v0.4.5 Early Access** — a desktop writing and knowledge workspace for novelists and long-form writers.
 
 OPALUS helps you manage projects, chapters, and worldbuilding in one place. When you want help, configure your own OpenAI-compatible model provider and use the docked **Agent** rail to search, ask, and propose changes that apply only after you confirm.
 
@@ -12,8 +12,8 @@ OPALUS helps you manage projects, chapters, and worldbuilding in one place. When
 
 ## Status (Early Access)
 
-- **OPALUS v0.4.2 Early Access** for **Windows x64**
-- Windows installer: **`OPALUS_0.4.2_x64-setup.exe`** (distributed from this repository’s **GitHub Releases** when the v0.4.2 Release is published)
+- **OPALUS v0.4.5 Early Access** for **Windows x64**
+- Windows installer: **`OPALUS_0.4.5_x64-setup.exe`** (distributed from this repository’s **GitHub Releases** when the v0.4.5 Release is published)
 - **No code signing** yet — Windows SmartScreen may warn on first run
 - **No** cloud sync, user accounts, or automatic updater
 - Core **Writing** and **Knowledge** work **offline**
@@ -41,8 +41,8 @@ Known gaps: [`docs/user/LIMITATIONS.md`](docs/user/LIMITATIONS.md).
 
 ### Statistics
 
-- Local progress board: workspace totals, per-project writing/knowledge breakdowns, and recent activity
-- Chapter character counts from the local database only (no cloud analytics)
+- Local progress board: workspace totals, writing activity (today / week / month + 7/30/90-day chart), per-project writing/knowledge breakdowns, and recent edits
+- Chapter character counts and save deltas from the local database only (no cloud analytics)
 
 ### Agent (docked rail)
 
@@ -59,8 +59,8 @@ Known gaps: [`docs/user/LIMITATIONS.md`](docs/user/LIMITATIONS.md).
 
 ## Install (Windows x64)
 
-1. Open this repository’s **GitHub Releases** page and select the **v0.4.2** Release (once published).
-2. Download **`OPALUS_0.4.2_x64-setup.exe`**.
+1. Open this repository’s **GitHub Releases** page and select the **v0.4.5** Release (once published).
+2. Download **`OPALUS_0.4.5_x64-setup.exe`**.
 3. Run the installer. If **SmartScreen** appears (“Windows protected your PC”), choose **More info** → **Run anyway** only if you trust this Release from the official repository.
 4. First launch creates the local database under `%APPDATA%\com.opalus.app\`.
 
@@ -98,7 +98,7 @@ Do not paste API keys, full manuscripts, or live databases into public issues.
 
 Full list: [`docs/user/LIMITATIONS.md`](docs/user/LIMITATIONS.md).
 
-## What’s new in v0.4.2
+## What’s new in v0.4.5
 
 Statistics page with local writing/knowledge progress, chapter character counts persisted on save, editor character counters, and richer built-in knowledge entry fields with collapsible detail sections. Full notes: [`docs/user/RELEASE_NOTES.md`](docs/user/RELEASE_NOTES.md).
 
@@ -130,7 +130,7 @@ npm run tauri build
 Typical artifacts:
 
 - `src-tauri/target/release/opalus.exe`
-- `src-tauri/target/release/bundle/nsis/OPALUS_0.4.2_x64-setup.exe`
+- `src-tauri/target/release/bundle/nsis/OPALUS_0.4.5_x64-setup.exe`
 
 | Command | Purpose |
 |---------|---------|

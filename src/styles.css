@@ -4238,6 +4238,59 @@ body.is-tree-reordering * {
   margin: 0;
 }
 
+.agent-transcript__op-group {
+  width: min(100%, 26rem);
+  max-width: min(100%, 26rem);
+  padding-block: var(--space-sm);
+}
+
+.agent-transcript__op-group-summary {
+  cursor: pointer;
+  list-style: none;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.agent-transcript__op-group-summary::-webkit-details-marker {
+  display: none;
+}
+
+.agent-transcript__op-group-summary::before {
+  content: "";
+  display: inline-block;
+  width: 0.35rem;
+  height: 0.35rem;
+  margin-inline-end: 0.45rem;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  vertical-align: 0.15em;
+  opacity: 0.7;
+  transition: transform 120ms ease;
+}
+
+.agent-transcript__op-group[open] > .agent-transcript__op-group-summary::before {
+  transform: rotate(45deg);
+  vertical-align: 0.05em;
+}
+
+.agent-transcript__op-group-list {
+  list-style: none;
+  margin: var(--space-sm) 0 0;
+  padding: var(--space-sm) 0 0;
+  border-top: 1px dashed color-mix(in srgb, var(--color-border) 80%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.agent-transcript__op-group-item {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
 .agent-transcript__op-controls {
   display: flex;
   flex-direction: column;
@@ -5162,14 +5215,53 @@ button.agent-chapter-attach__chip-title:focus-visible {
 
 /* ---------- Statistics ---------- */
 .statistics-page {
-  gap: 1.25rem;
+  gap: 1.35rem;
 }
 
-.statistics-toolbar {
+.statistics-chrome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.statistics-chrome__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.75rem 1rem;
+}
+
+.statistics-scope-tabs {
+  display: inline-flex;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+  background: var(--color-surface);
+}
+
+.statistics-scope-tabs__btn {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.3rem;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.statistics-scope-tabs__btn.is-active {
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--color-border);
 }
 
 .statistics-toolbar__field {
@@ -5181,6 +5273,43 @@ button.agent-chapter-attach__chip-title:focus-visible {
 
 .statistics-toolbar__label {
   font-size: 0.8125rem;
+  color: var(--color-ink-muted);
+}
+
+.statistics-region {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.statistics-region__banner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.15rem 0 0.35rem;
+}
+
+.statistics-region__kicker {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-cta);
+}
+
+.statistics-region__title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+.statistics-region__lede {
+  margin: 0;
+  max-width: 42rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
   color: var(--color-ink-muted);
 }
 
@@ -5225,6 +5354,10 @@ button.agent-chapter-attach__chip-title:focus-visible {
   margin: 0.25rem 0 0;
   font-size: 0.75rem;
   color: var(--color-ink-muted);
+}
+
+.statistics-metrics__hint--nowrap {
+  white-space: nowrap;
 }
 
 .statistics-subsection-title {
@@ -5355,4 +5488,126 @@ button.agent-chapter-attach__chip-title:focus-visible {
 .statistics-list__meta {
   font-size: 0.8125rem;
   color: var(--color-ink-muted);
+}
+
+.statistics-section__header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.statistics-subsection-title--flush {
+  margin: 0;
+}
+
+.statistics-range-tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.15rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.statistics-range-tabs__btn {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0.3rem 0.55rem;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.statistics-range-tabs__btn.is-active {
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.statistics-day-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.statistics-day-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.2rem;
+  min-height: 7.5rem;
+  height: 7.5rem;
+}
+
+.statistics-day-chart--dense .statistics-day-bars {
+  gap: 1px;
+}
+
+.statistics-day-bars__item {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.statistics-day-bars__bar {
+  width: 70%;
+  max-width: 0.85rem;
+  border-radius: 0.15rem 0.15rem 0 0;
+  background: var(--color-cta);
+  min-height: 2px;
+}
+
+.statistics-day-chart--dense .statistics-day-bars__bar {
+  width: 100%;
+  max-width: none;
+  border-radius: 1px 1px 0 0;
+}
+
+.statistics-day-bars__bar--empty {
+  background: var(--color-border);
+  opacity: 0.55;
+}
+
+.statistics-day-axis {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.2rem;
+  min-height: 1.15rem;
+  margin-top: 0.15rem;
+}
+
+.statistics-day-chart--dense .statistics-day-axis {
+  gap: 1px;
+}
+
+.statistics-day-axis__cell {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: var(--color-ink-muted);
+  text-align: center;
+  white-space: nowrap;
+  /* Sparse ticks may be wider than one day column; spill into empty neighbors. */
+  overflow: visible;
+}
+
+.statistics-day-chart__span {
+  margin: 0.2rem 0 0;
+  font-size: 0.75rem;
+  color: var(--color-ink-muted);
+  letter-spacing: 0.01em;
 }

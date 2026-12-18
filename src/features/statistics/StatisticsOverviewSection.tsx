@@ -18,7 +18,10 @@ export function StatisticsOverviewSection({
   return (
     <>
       <section className="panel statistics-section">
-        <PageHeader title={t("statistics.overview.title")} />
+        <PageHeader
+          title={t("statistics.overview.title")}
+          description={t("statistics.overview.description")}
+        />
         <dl className="statistics-metrics">
           <div className="statistics-metrics__item">
             <dt>{t("statistics.overview.projects")}</dt>
@@ -28,7 +31,7 @@ export function StatisticsOverviewSection({
                 counts.completed +
                 counts.archived}
             </dd>
-            <p className="statistics-metrics__hint">
+            <p className="statistics-metrics__hint statistics-metrics__hint--nowrap">
               {t("statistics.overview.projectsByStatus", {
                 active: String(counts.active),
                 onHold: String(counts.on_hold),

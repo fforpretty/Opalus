@@ -49,6 +49,11 @@ export function isUserFacingJournalEntry(entry: AgentJournalEntry): boolean {
   return false;
 }
 
+export type AgentToolResultEntry = Extract<
+  AgentJournalEntry,
+  { kind: "tool_result" }
+>;
+
 export type TranscriptVisibleRow =
   | { kind: "journal"; journalIndex: number; entry: AgentJournalEntry }
   | {
@@ -65,11 +70,45 @@ export type TranscriptVisibleRow =
             journalIndex: number;
           }
         | null;
+    }
+  | {
+      kind: "op_group";
+      journalIndex: number;
+      ops: Array<{ journalIndex: number; entry: AgentToolResultEntry }>;
     };
+
+function pushOkToolResult(
+  rows: TranscriptVisibleRow[],
+  journalIndex: number,
+  entry: AgentToolResultEntry,
+): void {
+  const last = rows[rows.length - 1];
+  if (last?.kind === "op_group") {
+    last.ops.push({ journalIndex, entry });
+    return;
+  }
+  if (
+    last?.kind === "journal" &&
+    last.entry.kind === "tool_result" &&
+    last.entry.ok
+  ) {
+    rows[rows.length - 1] = {
+      kind: "op_group",
+      journalIndex: last.journalIndex,
+      ops: [
+        { journalIndex: last.journalIndex, entry: last.entry },
+        { journalIndex, entry },
+      ],
+    };
+    return;
+  }
+  rows.push({ kind: "journal", journalIndex, entry });
+}
 
 /**
  * Build chat rows: collapse proposal_created + matching proposal_resolved into
- * one operation bubble so confirm/reject leaves a durable trail.
+ * one operation bubble so confirm/reject leaves a durable trail. Consecutive
+ * successful WRITE/DANGER tool_results collapse into one foldable group.
  */
 export function buildTranscriptVisibleRows(
   entries: AgentJournalEntry[],
@@ -148,6 +187,11 @@ export function buildTranscriptVisibleRows(
       ) {
         continue;
       }
+    }
+
+    if (entry.kind === "tool_result" && entry.ok) {
+      pushOkToolResult(rows, index, entry);
+      continue;
     }
 
     rows.push({ kind: "journal", journalIndex: index, entry });

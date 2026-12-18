@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**v0.4.2 Early Access** — 面向小说与长文作者的桌面写作与知识工作台。
+**v0.4.5 Early Access** — 面向小说与长文作者的桌面写作与知识工作台。
 
 OPALUS 帮你在同一处管理项目、章节与世界观设定。需要时，可在设置中接入你自己的 OpenAI 兼容模型服务，用可收起的 **Agent** 侧栏协助检索、提问与确认后的写入。
 
@@ -12,8 +12,8 @@ OPALUS 帮你在同一处管理项目、章节与世界观设定。需要时，�
 
 ## 状态（Early Access）
 
-- **OPALUS v0.4.2 Early Access**，面向 **Windows x64**
-- Windows 安装包：`OPALUS_0.4.2_x64-setup.exe`（在本仓库发布 **v0.4.2** GitHub Release 后可从 Releases 下载）
+- **OPALUS v0.4.5 Early Access**，面向 **Windows x64**
+- Windows 安装包：`OPALUS_0.4.5_x64-setup.exe`（在本仓库发布 **v0.4.5** GitHub Release 后可从 Releases 下载）
 - **尚无代码签名** — 首次运行可能触发 Windows SmartScreen 警告
 - **暂无**云同步、用户账户与自动更新
 - 核心 **写作** 与 **知识库** 可 **离线** 使用
@@ -41,8 +41,8 @@ OPALUS 帮你在同一处管理项目、章节与世界观设定。需要时，�
 
 ### 统计（Statistics）
 
-- 本机进度看板：工作区总览、按项目写作/知识库分解与最近活动
-- 章节字数仅来自本地库（无云分析）
+- 本机进度看板：工作区总览、写作活动（今日/本周/本月与 7/30/90 日图）、按项目写作/知识库分解与最近编辑
+- 章节字数与保存增减仅来自本地库（无云分析）
 
 ### Agent（侧栏）
 
@@ -59,8 +59,8 @@ OPALUS 帮你在同一处管理项目、章节与世界观设定。需要时，�
 
 ## 安装（Windows x64）
 
-1. 打开本仓库的 **GitHub Releases**，选择已发布的 **v0.4.2** Release。
-2. 下载 **`OPALUS_0.4.2_x64-setup.exe`**。
+1. 打开本仓库的 **GitHub Releases**，选择已发布的 **v0.4.5** Release。
+2. 下载 **`OPALUS_0.4.5_x64-setup.exe`**。
 3. 运行安装程序。若出现 **SmartScreen**（“Windows 已保护你的电脑”），仅在确认来自本仓库官方 Release 时，选择 **更多信息** → **仍要运行**。
 4. 首次启动会在 `%APPDATA%\com.opalus.app\` 下创建本地数据库。
 
@@ -98,7 +98,7 @@ OPALUS 帮你在同一处管理项目、章节与世界观设定。需要时，�
 
 完整列表：[`docs/user/LIMITATIONS.md`](docs/user/LIMITATIONS.md)。
 
-## v0.4.2 更新摘要
+## v0.4.5 更新摘要
 
 新增统计页（本机写作/知识库进度），章节保存时持久化字数，编辑器显示字符计数，并为内置知识类型补齐结构化字段与可折叠条目详情。完整说明：[`docs/user/RELEASE_NOTES.md`](docs/user/RELEASE_NOTES.md)。
 
@@ -130,7 +130,7 @@ npm run tauri build
 常见产物：
 
 - `src-tauri/target/release/opalus.exe`
-- `src-tauri/target/release/bundle/nsis/OPALUS_0.4.2_x64-setup.exe`
+- `src-tauri/target/release/bundle/nsis/OPALUS_0.4.5_x64-setup.exe`
 
 | 命令 | 用途 |
 |------|------|

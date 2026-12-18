@@ -104,19 +104,47 @@ pub fn save_chapter_content(
     connection: &Connection,
     input: SaveChapterContentInput,
 ) -> Result<Chapter, AppError> {
+    save_chapter_content_on_day(connection, input, &crate::time_util::local_calendar_day())
+}
+
+/// Same as [`save_chapter_content`], but records activity under an explicit local day
+/// (`YYYY-MM-DD`). Used by tests for day-boundary coverage; production uses local today.
+pub fn save_chapter_content_on_day(
+    connection: &Connection,
+    input: SaveChapterContentInput,
+    activity_day: &str,
+) -> Result<Chapter, AppError> {
     let existing = chapter_repository::get_by_id(connection, &input.id)?
         .ok_or_else(|| AppError::NotFound(format!("chapter not found: {}", input.id)))?;
     project_guard::require_writable_project(connection, &existing.project_id)?;
 
+    // Identical body: no write, no activity row (idempotent across autosave / Agent).
+    if existing.content == input.content {
+        return Ok(existing);
+    }
+
+    let old_n = chapter_repository::unicode_char_count(&existing.content);
+    let new_n = chapter_repository::unicode_char_count(&input.content);
+    let net = new_n - old_n;
+    let chars_added = net.max(0);
+    let chars_removed = (-net).max(0);
+
     let updated_at = utc_now_iso();
-    let word_count = chapter_repository::unicode_char_count(&input.content);
     let tx = connection.unchecked_transaction()?;
     chapter_repository::update_content(
         &tx,
         &input.id,
         &input.content,
-        word_count,
+        new_n,
         &updated_at,
+    )?;
+    crate::repositories::writing_activity_repository::upsert_day_delta(
+        &tx,
+        activity_day,
+        &existing.project_id,
+        chars_added,
+        chars_removed,
+        net,
     )?;
     tx.commit()?;
 

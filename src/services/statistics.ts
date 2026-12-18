@@ -24,6 +24,31 @@ export type ProjectStatisticsSummary = {
   updated_at: string;
 };
 
+export type ActivityPeriodTotals = {
+  chars_added: number;
+  chars_removed: number;
+  net_chars: number;
+};
+
+export type WritingDayPoint = {
+  day: string;
+  chars_added: number;
+  chars_removed: number;
+  net_chars: number;
+  recorded: boolean;
+};
+
+export type WritingActivityStats = {
+  as_of_day: string;
+  today: ActivityPeriodTotals;
+  week: ActivityPeriodTotals;
+  month: ActivityPeriodTotals;
+  active_days: number;
+  series_7: WritingDayPoint[];
+  series_30: WritingDayPoint[];
+  series_90: WritingDayPoint[];
+};
+
 export type WorkspaceStatistics = {
   project_counts: ProjectStatusCounts;
   chapter_count: number;
@@ -31,6 +56,7 @@ export type WorkspaceStatistics = {
   knowledge_entry_count: number;
   relationship_count: number;
   projects: ProjectStatisticsSummary[];
+  activity: WritingActivityStats;
 };
 
 export type VolumeWordCount = {
@@ -49,6 +75,17 @@ export type RecentChapterStat = {
   updated_at: string;
 };
 
+export type ChapterWordExtreme = {
+  id: string;
+  title: string;
+  word_count: number;
+};
+
+export type ChapterWordBucket = {
+  label: string;
+  count: number;
+};
+
 export type WritingStatistics = {
   total_word_count: number;
   volume_count: number;
@@ -56,6 +93,9 @@ export type WritingStatistics = {
   chapters_by_status: ChapterStatusCounts;
   volumes: VolumeWordCount[];
   recent_chapters: RecentChapterStat[];
+  longest_chapter: ChapterWordExtreme | null;
+  shortest_chapter: ChapterWordExtreme | null;
+  chapter_word_buckets: ChapterWordBucket[];
 };
 
 export type KnowledgeTypeCount = {
@@ -71,6 +111,7 @@ export type KnowledgeStatistics = {
   tag_count: number;
   tagged_entry_count: number;
   relationship_count: number;
+  chapter_entry_relationship_count: number;
   pending_suggestion_count: number;
   entry_content_char_count: number;
 };
@@ -81,6 +122,7 @@ export type ProjectStatistics = {
   status: ProjectStatus;
   writing: WritingStatistics;
   knowledge: KnowledgeStatistics;
+  activity: WritingActivityStats;
 };
 
 export function getWorkspaceStatistics(): Promise<WorkspaceStatistics> {

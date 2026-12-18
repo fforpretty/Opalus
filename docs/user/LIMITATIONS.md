@@ -2,7 +2,7 @@
 
 **Audience:** Early Access users and contributors.
 
-OPALUS **v0.4.2 Early Access** is a **desktop writing and project knowledge application** for Windows. A Windows x64 installer (`OPALUS_0.4.2_x64-setup.exe`) is intended for distribution via this repository’s **GitHub Releases** once that Release is published. This is **not** a finished commercial product: there is **no code signing**, **no automatic updater**, and **no promise of production-grade support**.
+OPALUS **v0.4.5 Early Access** is a **desktop writing and project knowledge application** for Windows. A Windows x64 installer (`OPALUS_0.4.5_x64-setup.exe`) is intended for distribution via this repository’s **GitHub Releases** once that Release is published. This is **not** a finished commercial product: there is **no code signing**, **no automatic updater**, and **no promise of production-grade support**.
 
 This document lists capabilities that are **out of scope or unfinished today**. Do not treat roadmap ideas elsewhere in the repository as shipped features.
 
@@ -23,7 +23,7 @@ This document lists capabilities that are **out of scope or unfinished today**. 
 
 ## Writing and editor
 
-- Chapter **character counts** update on save and appear on the **Statistics** page (Unicode characters, same basis as the editor). There is still **no** daily writing streak, historical word-count chart, or Agent token/cost dashboard.
+- Chapter **character counts** and **writing activity** (added/net by local calendar day) update on save and appear on the **Statistics** page. Activity is recorded from this feature onward only—there is still **no** invented historical chart, writing streak gamification, or Agent token/cost dashboard.
 - **Theme**, **UI language**, **editor preferences** (autosave on/off, delay presets, body size, line spacing, find match-case default), **workspace pane defaults**, and **Agent rail expand-by-default** persist locally (for example via `localStorage`) and **do change runtime behavior**. They are **not** stored in the SQLite `AppSettings` table yet and are **not** included in database backup/restore; wiping browser/webview storage or using a fresh profile resets them independently of the database.
 - Autosave delay is limited to **presets** (1s / 2s / 5s / 10s); there is no free-form millisecond control.
 - Keyboard shortcuts are **fixed** in this Early Access build (not user-remappable).

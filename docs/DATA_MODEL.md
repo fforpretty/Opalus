@@ -77,7 +77,22 @@ Fields:
 
 The parent_id field supports hierarchical chapters with multiple nesting levels.
 
-Chapter content is stored as Markdown in `content`. Autosave updates `content`, `word_count`, and `updated_at` in one transaction. Nested chapters must belong to the same project and volume as their parent. `parent_id` must not form a cycle.
+Chapter content is stored as Markdown in `content`. Autosave updates `content`, `word_count`, and `updated_at` in one transaction. Nested chapters must belong to the same project and volume as their parent. `parent_id` must not form a cycle. `word_count` is Unicode character length of `content` (Markdown markers included).
+
+### 2.3.1 WritingDayStats
+
+Daily writing activity aggregates (migration `0014_writing_day_stats`). Rows are upserted in the same transaction as a chapter body save when content actually changes.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| day | TEXT | Local calendar day `YYYY-MM-DD` |
+| project_id | TEXT | Project id (no FK; retained after project delete) |
+| chars_added | INTEGER | Sum of `max(0, new_n - old_n)` |
+| chars_removed | INTEGER | Sum of `max(0, old_n - new_n)` |
+| net_chars | INTEGER | Sum of `new_n - old_n` |
+| save_events | INTEGER | Number of content-changing saves |
+
+Primary key: `(day, project_id)`. History is not backfilled for days before tracking began.
 
 ### 2.4 KnowledgeType
 

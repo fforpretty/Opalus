@@ -43,6 +43,13 @@ export function StatisticsKnowledgeSection({
           </p>
         </div>
         <div className="statistics-metrics__item">
+          <dt>{t("statistics.knowledge.chapterEntryLinks")}</dt>
+          <dd>{knowledge.chapter_entry_relationship_count}</dd>
+          <p className="statistics-metrics__hint">
+            {t("statistics.knowledge.chapterEntryLinksHint")}
+          </p>
+        </div>
+        <div className="statistics-metrics__item">
           <dt>{t("statistics.knowledge.entryChars")}</dt>
           <dd>{knowledge.entry_content_char_count}</dd>
           <p className="statistics-metrics__hint">

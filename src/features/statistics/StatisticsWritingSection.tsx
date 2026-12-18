@@ -20,7 +20,7 @@ export function StatisticsWritingSection({
     <section className="panel statistics-section">
       <PageHeader
         title={t("statistics.writing.title")}
-        description={stats.project_name}
+        description={t("statistics.writing.description")}
       />
       <dl className="statistics-metrics">
         <div className="statistics-metrics__item">
@@ -46,6 +46,73 @@ export function StatisticsWritingSection({
           </dd>
         </div>
       </dl>
+
+      {(writing.longest_chapter || writing.shortest_chapter) && (
+        <>
+          <h3 className="statistics-subsection-title">
+            {t("statistics.writing.extremes")}
+          </h3>
+          <dl className="statistics-metrics">
+            {writing.longest_chapter ? (
+              <div className="statistics-metrics__item">
+                <dt>{t("statistics.writing.longest")}</dt>
+                <dd className="statistics-metrics__text">
+                  {writing.longest_chapter.title}
+                </dd>
+                <p className="statistics-metrics__hint">
+                  {t("statistics.writing.extremeMeta", {
+                    words: String(writing.longest_chapter.word_count),
+                  })}
+                </p>
+              </div>
+            ) : null}
+            {writing.shortest_chapter ? (
+              <div className="statistics-metrics__item">
+                <dt>{t("statistics.writing.shortest")}</dt>
+                <dd className="statistics-metrics__text">
+                  {writing.shortest_chapter.title}
+                </dd>
+                <p className="statistics-metrics__hint">
+                  {t("statistics.writing.extremeMeta", {
+                    words: String(writing.shortest_chapter.word_count),
+                  })}
+                </p>
+              </div>
+            ) : null}
+          </dl>
+        </>
+      )}
+
+      <h3 className="statistics-subsection-title">
+        {t("statistics.writing.distribution")}
+      </h3>
+      {writing.chapter_word_buckets.length === 0 ? (
+        <p className="statistics-quiet">{t("statistics.writing.noRecent")}</p>
+      ) : (
+        <ul className="statistics-bars">
+          {writing.chapter_word_buckets.map((bucket) => {
+            const maxBucket = Math.max(
+              1,
+              ...writing.chapter_word_buckets.map((item) => item.count),
+            );
+            const width = Math.round((bucket.count / maxBucket) * 100);
+            return (
+              <li key={bucket.label} className="statistics-bars__item">
+                <div className="statistics-bars__label-row">
+                  <span className="statistics-bars__label">{bucket.label}</span>
+                  <span className="statistics-bars__value">{bucket.count}</span>
+                </div>
+                <div className="statistics-bars__track" aria-hidden="true">
+                  <div
+                    className="statistics-bars__fill"
+                    style={{ width: `${width}%` }}
+                  />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       <h3 className="statistics-subsection-title">
         {t("statistics.writing.byVolume")}
