@@ -756,6 +756,8 @@ fn save_and_reload_chapter_markdown_content() {
     thread::sleep(Duration::from_millis(1100));
 
     let markdown = "# 标题\n\n- 嵌套\n  - 子项\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n";
+    let expected_words = markdown.chars().count() as i64;
+    assert_eq!(before_words, 0);
     let saved = chapter_service::save_chapter_content(
         &connection,
         SaveChapterContentInput {
@@ -766,11 +768,11 @@ fn save_and_reload_chapter_markdown_content() {
     .expect("save");
     assert_eq!(saved.content, markdown);
     assert_ne!(saved.updated_at, before_updated);
-    assert_eq!(saved.word_count, before_words);
+    assert_eq!(saved.word_count, expected_words);
 
     let reloaded = chapter_service::get_chapter(&connection, &chapter.id).expect("reload");
     assert_eq!(reloaded.content, markdown);
-    assert_eq!(reloaded.word_count, before_words);
+    assert_eq!(reloaded.word_count, expected_words);
 
     let empty = chapter_service::save_chapter_content(
         &connection,
@@ -781,6 +783,7 @@ fn save_and_reload_chapter_markdown_content() {
     )
     .expect("save empty");
     assert_eq!(empty.content, "");
+    assert_eq!(empty.word_count, 0);
 }
 
 #[test]

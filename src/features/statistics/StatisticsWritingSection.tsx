@@ -1,0 +1,116 @@
+import { PageHeader } from "../../components/PageHeader";
+import { useT } from "../../i18n";
+import type { ProjectStatistics } from "../../services/statistics";
+
+type StatisticsWritingSectionProps = {
+  stats: ProjectStatistics;
+};
+
+export function StatisticsWritingSection({
+  stats,
+}: StatisticsWritingSectionProps) {
+  const t = useT();
+  const writing = stats.writing;
+  const maxVolumeWords = Math.max(
+    1,
+    ...writing.volumes.map((volume) => volume.word_count),
+  );
+
+  return (
+    <section className="panel statistics-section">
+      <PageHeader
+        title={t("statistics.writing.title")}
+        description={stats.project_name}
+      />
+      <dl className="statistics-metrics">
+        <div className="statistics-metrics__item">
+          <dt>{t("statistics.writing.words")}</dt>
+          <dd>{writing.total_word_count}</dd>
+        </div>
+        <div className="statistics-metrics__item">
+          <dt>{t("statistics.writing.volumes")}</dt>
+          <dd>{writing.volume_count}</dd>
+        </div>
+        <div className="statistics-metrics__item">
+          <dt>{t("statistics.writing.chapters")}</dt>
+          <dd>{writing.chapter_count}</dd>
+        </div>
+        <div className="statistics-metrics__item">
+          <dt>{t("statistics.writing.byStatus")}</dt>
+          <dd className="statistics-metrics__text">
+            {t("statistics.writing.statusBreakdown", {
+              draft: String(writing.chapters_by_status.draft),
+              inProgress: String(writing.chapters_by_status.in_progress),
+              completed: String(writing.chapters_by_status.completed),
+            })}
+          </dd>
+        </div>
+      </dl>
+
+      <h3 className="statistics-subsection-title">
+        {t("statistics.writing.byVolume")}
+      </h3>
+      {writing.volumes.length === 0 ? (
+        <p className="statistics-quiet">{t("statistics.writing.noVolumes")}</p>
+      ) : (
+        <ul className="statistics-bars">
+          {writing.volumes.map((volume) => {
+            const width = Math.round(
+              (volume.word_count / maxVolumeWords) * 100,
+            );
+            return (
+              <li key={volume.volume_id} className="statistics-bars__item">
+                <div className="statistics-bars__label-row">
+                  <span className="statistics-bars__label">
+                    {volume.volume_title}
+                  </span>
+                  <span className="statistics-bars__value">
+                    {t("statistics.writing.volumeMeta", {
+                      words: String(volume.word_count),
+                      chapters: String(volume.chapter_count),
+                    })}
+                  </span>
+                </div>
+                <div
+                  className="statistics-bars__track"
+                  aria-hidden="true"
+                >
+                  <div
+                    className="statistics-bars__fill"
+                    style={{ width: `${width}%` }}
+                  />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <h3 className="statistics-subsection-title">
+        {t("statistics.writing.recent")}
+      </h3>
+      {writing.recent_chapters.length === 0 ? (
+        <p className="statistics-quiet">{t("statistics.writing.noRecent")}</p>
+      ) : (
+        <ul className="statistics-list">
+          {writing.recent_chapters.map((chapter) => (
+            <li key={chapter.id} className="statistics-list__item">
+              <span className="statistics-list__title">{chapter.title}</span>
+              <span className="statistics-list__meta">
+                {t("statistics.writing.recentMeta", {
+                  words: String(chapter.word_count),
+                  status:
+                    chapter.status === "draft"
+                      ? t("chapter.status.draft")
+                      : chapter.status === "in_progress"
+                        ? t("chapter.status.in_progress")
+                        : t("chapter.status.completed"),
+                })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

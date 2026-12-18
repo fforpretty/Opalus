@@ -93,6 +93,8 @@ pub fn run() {
             commands::ai_provider_configs::delete_ai_provider_config,
             commands::projects::list_projects,
             commands::recent_edits::list_recently_edited,
+            commands::statistics::get_workspace_statistics,
+            commands::statistics::get_project_statistics,
             commands::projects::get_project,
             commands::projects::create_project,
             commands::projects::update_project,

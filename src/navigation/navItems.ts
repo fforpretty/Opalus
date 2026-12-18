@@ -24,6 +24,11 @@ export const NAV_ITEM_DEFS: readonly NavItemDef[] = [
     descriptionKey: "nav.knowledge.description",
   },
   {
+    id: "statistics",
+    labelKey: "nav.statistics",
+    descriptionKey: "nav.statistics.description",
+  },
+  {
     id: "settings",
     labelKey: "nav.settings",
     descriptionKey: "nav.settings.description",

@@ -8,6 +8,7 @@ pub mod recent_edit;
 pub mod relationship;
 pub mod relationship_suggestion;
 pub mod search;
+pub mod statistics;
 pub mod tag;
 pub mod volume;
 
@@ -46,5 +47,10 @@ pub use relationship_suggestion::{
     SUGGESTION_STATUS_ACCEPTED, SUGGESTION_STATUS_DISMISSED, SUGGESTION_STATUS_PENDING,
 };
 pub use search::{escape_like_pattern, SearchHit, SearchProjectInput};
+pub use statistics::{
+    ChapterStatusCounts, KnowledgeStatistics, KnowledgeTypeCount, ProjectStatistics,
+    ProjectStatisticsSummary, ProjectStatusCounts, RecentChapterStat, VolumeWordCount,
+    WorkspaceStatistics, WritingStatistics,
+};
 pub use tag::{CreateTagInput, RenameTagInput, Tag, TagDeletePreview};
 pub use volume::{CreateVolumeInput, DeletePreview, MoveDirection, UpdateVolumeInput, Volume};

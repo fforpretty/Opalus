@@ -18,6 +18,7 @@ pub mod relationship_suggest_service;
 pub mod restore_candidate_service;
 pub mod restore_service;
 pub mod search_service;
+pub mod statistics_service;
 pub mod tag_service;
 pub mod volume_service;
 

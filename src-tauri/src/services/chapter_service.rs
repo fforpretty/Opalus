@@ -109,8 +109,15 @@ pub fn save_chapter_content(
     project_guard::require_writable_project(connection, &existing.project_id)?;
 
     let updated_at = utc_now_iso();
+    let word_count = chapter_repository::unicode_char_count(&input.content);
     let tx = connection.unchecked_transaction()?;
-    chapter_repository::update_content(&tx, &input.id, &input.content, &updated_at)?;
+    chapter_repository::update_content(
+        &tx,
+        &input.id,
+        &input.content,
+        word_count,
+        &updated_at,
+    )?;
     tx.commit()?;
 
     chapter_repository::get_by_id(connection, &input.id)?

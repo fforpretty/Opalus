@@ -685,27 +685,34 @@ export const ChapterEditor = forwardRef<ChapterEditorHandle, ChapterEditorProps>
             ) : null}
           </div>
         ) : documentKey && !loading ? (
-          <MilkdownChapterEditor
-            documentKey={documentKey}
-            initialMarkdown={baseline}
-            onMarkdownChange={handleMarkdownChange}
-            onEditActivity={handleEditActivity}
-            onAddSelectionToChat={
-              onAddSelectionToChat && chapter
-                ? (text) =>
-                    onAddSelectionToChat({
-                      text,
-                      sourceLabel: title || chapter.title,
-                      projectId,
-                      chapterId: chapter.id,
-                    })
-                : undefined
-            }
-            knowledgeEntries={knowledgeEntries}
-            onOpenKnowledgeEntry={onOpenKnowledgeEntry}
-            onCompositionEnd={handleCompositionEnd}
-            disabled={editingLocked}
-          />
+          <div className="editor-body">
+            <MilkdownChapterEditor
+              documentKey={documentKey}
+              initialMarkdown={baseline}
+              onMarkdownChange={handleMarkdownChange}
+              onEditActivity={handleEditActivity}
+              onAddSelectionToChat={
+                onAddSelectionToChat && chapter
+                  ? (text) =>
+                      onAddSelectionToChat({
+                        text,
+                        sourceLabel: title || chapter.title,
+                        projectId,
+                        chapterId: chapter.id,
+                      })
+                  : undefined
+              }
+              knowledgeEntries={knowledgeEntries}
+              onOpenKnowledgeEntry={onOpenKnowledgeEntry}
+              onCompositionEnd={handleCompositionEnd}
+              disabled={editingLocked}
+            />
+            <p className="editor-char-count" aria-live="polite">
+              {translate("writing.editor.charCount", {
+                count: [...draft].length,
+              })}
+            </p>
+          </div>
         ) : null}
       </section>
     );

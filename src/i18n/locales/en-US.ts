@@ -273,8 +273,69 @@ export const enUS = {
   "writing.split.resizeProperties": "Resize properties pane",
   "nav.knowledge": "Knowledge",
   "nav.knowledge.description": "Characters, places, and lore",
+  "nav.statistics": "Statistics",
+  "nav.statistics.description": "Local writing and knowledge progress",
   "nav.settings": "Settings",
   "nav.settings.description": "Appearance, editor, and data",
+
+  "statistics.title": "Statistics",
+  "statistics.lede":
+    "Progress from your local library only — no cloud analytics.",
+  "statistics.projectFilter": "Project",
+  "statistics.projectFilter.all": "All projects",
+  "statistics.refresh": "Refresh",
+  "statistics.loading": "Loading statistics…",
+  "statistics.empty.title": "No projects yet",
+  "statistics.empty.description":
+    "Create a writing project to see structure, word counts, and knowledge totals here.",
+
+  "statistics.overview.title": "Workspace overview",
+  "statistics.overview.projects": "Projects",
+  "statistics.overview.projectsByStatus":
+    "Active {active} · On hold {onHold} · Completed {completed} · Archived {archived}",
+  "statistics.overview.chapters": "Chapters",
+  "statistics.overview.words": "Characters (words)",
+  "statistics.overview.entries": "Knowledge entries",
+  "statistics.overview.relationships": "Relationships",
+  "statistics.overview.projectsTable": "Projects",
+  "statistics.overview.projectsTableHint": "Select a row to open that project’s detail.",
+  "statistics.overview.noProjects": "No projects to summarize.",
+
+  "statistics.col.project": "Project",
+  "statistics.col.status": "Status",
+  "statistics.col.chapters": "Chapters",
+  "statistics.col.words": "Characters",
+  "statistics.col.entries": "Entries",
+
+  "statistics.writing.title": "Writing",
+  "statistics.writing.words": "Total characters",
+  "statistics.writing.volumes": "Volumes",
+  "statistics.writing.chapters": "Chapters",
+  "statistics.writing.byStatus": "By status",
+  "statistics.writing.statusBreakdown":
+    "Draft {draft} · In progress {inProgress} · Completed {completed}",
+  "statistics.writing.byVolume": "By volume",
+  "statistics.writing.volumeMeta": "{words} characters · {chapters} chapters",
+  "statistics.writing.noVolumes": "No volumes in this project.",
+  "statistics.writing.recent": "Recently updated chapters",
+  "statistics.writing.recentMeta": "{words} characters · {status}",
+  "statistics.writing.noRecent": "No chapters yet.",
+
+  "statistics.knowledge.title": "Knowledge",
+  "statistics.knowledge.entries": "Entries",
+  "statistics.knowledge.tags": "Tags",
+  "statistics.knowledge.taggedEntries": "{count} entries have at least one tag",
+  "statistics.knowledge.relationships": "Relationships",
+  "statistics.knowledge.pendingSuggestions": "{count} pending suggestions",
+  "statistics.knowledge.entryChars": "Entry body characters",
+  "statistics.knowledge.entryCharsHint": "Secondary total — not the writing KPI.",
+  "statistics.knowledge.byType": "By type",
+  "statistics.knowledge.noTypes": "No knowledge types to show.",
+
+  "statistics.activity.title": "Recent activity",
+  "statistics.activity.description":
+    "Latest chapter and knowledge edits in the current filter.",
+  "statistics.activity.empty": "Nothing edited recently.",
   "nav.aria.primary": "Primary",
   "nav.resize": "Resize navigation",
   "nav.collapse": "Hide navigation",
@@ -592,6 +653,7 @@ export const enUS = {
   "writing.editor.archivedError": "Archived projects cannot be edited.",
   "writing.editor.chapterMismatch": "Chapter does not belong to this project.",
   "writing.editor.openInKnowledge": "Open in Knowledge",
+  "writing.editor.charCount": "{count} characters",
 
   "writing.find.aria": "Find and replace",
   "writing.find.query": "Find",
@@ -829,6 +891,7 @@ export const enUS = {
   "knowledge.entries.saved": "Saved",
   "knowledge.entries.summary": "Summary",
   "knowledge.entries.content": "Content",
+  "knowledge.entries.charCount": "{count} characters",
   "knowledge.entries.customFieldsBlocked":
     "Custom fields cannot be saved safely: {reason} Saving is disabled so the stored JSON is not overwritten.",
   "knowledge.entries.unsafeSave":

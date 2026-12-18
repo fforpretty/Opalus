@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**v0.4.0 Early Access** — 面向小说与长文作者的桌面写作与知识工作台。
+**v0.4.2 Early Access** — 面向小说与长文作者的桌面写作与知识工作台。
 
 OPALUS 帮你在同一处管理项目、章节与世界观设定。需要时，可在设置中接入你自己的 OpenAI 兼容模型服务，用可收起的 **Agent** 侧栏协助检索、提问与确认后的写入。
 
@@ -12,8 +12,8 @@ OPALUS 帮你在同一处管理项目、章节与世界观设定。需要时，�
 
 ## 状态（Early Access）
 
-- **OPALUS v0.4.0 Early Access**，面向 **Windows x64**
-- Windows 安装包：`OPALUS_0.4.0_x64-setup.exe`（在本仓库发布 **v0.4.0** GitHub Release 后可从 Releases 下载）
+- **OPALUS v0.4.2 Early Access**，面向 **Windows x64**
+- Windows 安装包：`OPALUS_0.4.2_x64-setup.exe`（在本仓库发布 **v0.4.2** GitHub Release 后可从 Releases 下载）
 - **尚无代码签名** — 首次运行可能触发 Windows SmartScreen 警告
 - **暂无**云同步、用户账户与自动更新
 - 核心 **写作** 与 **知识库** 可 **离线** 使用
@@ -26,6 +26,7 @@ OPALUS 帮你在同一处管理项目、章节与世界观设定。需要时，�
 ### 写作（Writing）
 
 - 项目、卷与嵌套章节；Markdown 编辑器与自动保存
+- 章节编辑器显示字数；保存后的字数汇入统计页
 - 查找替换（**Ctrl+F** / **Ctrl+H**）、撤销/重做，以及应用内右键菜单（剪切/复制/粘贴、选区加入 Agent、匹配知识条目时转到知识库）
 - 目录栏支持拖拽排序（含章节跨卷移动）
 - 支持从一或多个 **.txt**、**.md**、**.docx**、**.pdf** 文件或粘贴导入（Word/PDF 转为纯文本）
@@ -34,8 +35,14 @@ OPALUS 帮你在同一处管理项目、章节与世界观设定。需要时，�
 ### 知识库（Knowledge）
 
 - 内置与自定义知识类型、条目、标签与关系
+- 内置类型预置结构化字段；条目详情分区可折叠
 - 项目 **关系图** 栏目；写作工作区可建立章节 ↔ 知识关联
 - 破坏性删除在应用内确认后再执行
+
+### 统计（Statistics）
+
+- 本机进度看板：工作区总览、按项目写作/知识库分解与最近活动
+- 章节字数仅来自本地库（无云分析）
 
 ### Agent（侧栏）
 
@@ -52,8 +59,8 @@ OPALUS 帮你在同一处管理项目、章节与世界观设定。需要时，�
 
 ## 安装（Windows x64）
 
-1. 打开本仓库的 **GitHub Releases**，选择已发布的 **v0.4.0** Release。
-2. 下载 **`OPALUS_0.4.0_x64-setup.exe`**。
+1. 打开本仓库的 **GitHub Releases**，选择已发布的 **v0.4.2** Release。
+2. 下载 **`OPALUS_0.4.2_x64-setup.exe`**。
 3. 运行安装程序。若出现 **SmartScreen**（“Windows 已保护你的电脑”），仅在确认来自本仓库官方 Release 时，选择 **更多信息** → **仍要运行**。
 4. 首次启动会在 `%APPDATA%\com.opalus.app\` 下创建本地数据库。
 
@@ -91,9 +98,9 @@ OPALUS 帮你在同一处管理项目、章节与世界观设定。需要时，�
 
 完整列表：[`docs/user/LIMITATIONS.md`](docs/user/LIMITATIONS.md)。
 
-## v0.4.0 更新摘要
+## v0.4.2 更新摘要
 
-扩展设置（编辑器、工作区与数据偏好），让 Agent 写入/撤销在对话中更清晰（含「回到此处」），改进知识库关系展示与关系图刷新，并支持写作多文件导入。完整说明：[`docs/user/RELEASE_NOTES.md`](docs/user/RELEASE_NOTES.md)。
+新增统计页（本机写作/知识库进度），章节保存时持久化字数，编辑器显示字符计数，并为内置知识类型补齐结构化字段与可折叠条目详情。完整说明：[`docs/user/RELEASE_NOTES.md`](docs/user/RELEASE_NOTES.md)。
 
 ## 用户文档
 
@@ -123,7 +130,7 @@ npm run tauri build
 常见产物：
 
 - `src-tauri/target/release/opalus.exe`
-- `src-tauri/target/release/bundle/nsis/OPALUS_0.4.0_x64-setup.exe`
+- `src-tauri/target/release/bundle/nsis/OPALUS_0.4.2_x64-setup.exe`
 
 | 命令 | 用途 |
 |------|------|

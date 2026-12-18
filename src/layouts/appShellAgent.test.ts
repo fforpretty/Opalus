@@ -7,8 +7,14 @@ import {
 } from "./appShellAgent";
 
 describe("appShellAgent (collapsible Global Agent + sidebar)", () => {
-  it("mounts Agent for Home, Writing, Knowledge, and Settings", () => {
-    const pages: AppPage[] = ["home", "writing", "knowledge", "settings"];
+  it("mounts Agent for Home, Writing, Knowledge, Statistics, and Settings", () => {
+    const pages: AppPage[] = [
+      "home",
+      "writing",
+      "knowledge",
+      "statistics",
+      "settings",
+    ];
     for (const page of pages) {
       expect(isGlobalAgentPage(page)).toBe(true);
     }

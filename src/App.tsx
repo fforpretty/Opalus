@@ -33,6 +33,7 @@ import { HomePage } from "./pages/HomePage";
 import { KnowledgePage } from "./pages/KnowledgePage";
 import { shouldBlockNavigateDuringRestore } from "./pages/settingsDataOps";
 import { SettingsPage } from "./pages/SettingsPage";
+import { StatisticsPage } from "./pages/StatisticsPage";
 import { WritingPage } from "./pages/WritingPage";
 
 export function App() {
@@ -408,6 +409,12 @@ function renderPage(page: AppPage, callbacks: PageCallbacks) {
           onBindProjectToAgent={callbacks.onBindProjectToAgent}
           onProjectDeleted={callbacks.onProjectDeleted}
           onProjectNotFound={callbacks.onProjectNotFound}
+        />
+      );
+    case "statistics":
+      return (
+        <StatisticsPage
+          preferredProjectId={callbacks.lastWritingWorkspaceProjectId}
         />
       );
     case "settings":

@@ -536,6 +536,14 @@ export function KnowledgeEntryDetail({
                           }}
                         />
                       </label>
+                      <p
+                        className="knowledge-entry-detail__char-count"
+                        aria-live="polite"
+                      >
+                        {t("knowledge.entries.charCount", {
+                          count: [...draft.content].length,
+                        })}
+                      </p>
                     </div>
                   ) : null}
                 </section>

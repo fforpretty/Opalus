@@ -94,10 +94,10 @@ Tasks:
 - [x] Create and manage chapters in SQLite.
 - [x] Support hierarchical chapter organization with cycle checks in Rust.
 - [x] Integrate a Markdown editor.
-- [x] Implement chapter autosave (debounce while typing; save on chapter switch and app close; transaction updates `content` and `updated_at`). **Note:** `word_count` is not yet recalculated in that save path—see open word-count task.
-- [ ] Implement word count (column exists; not computed/updated on save or shown as a writing metric UI).
+- [x] Implement chapter autosave (debounce while typing; save on chapter switch and app close; transaction updates `content`, `word_count`, and `updated_at`).
+- [x] Implement word count (Unicode character count persisted to `chapters.word_count` on save; Statistics page aggregates; legacy rows backfilled when statistics load).
 - [ ] Implement chapter status (schema default + read-only display exist; no user-facing status edit API/UI yet).
-- [ ] Implement project progress display.
+- [x] Implement project progress display (Statistics page: workspace overview + per-project writing/knowledge/activity).
 - [x] Implement writing content search with SQL `LIKE` (unified project search; also covered under Phase 4.2).
 
 Deliverable:

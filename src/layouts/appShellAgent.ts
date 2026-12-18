@@ -4,6 +4,7 @@ const GLOBAL_AGENT_PAGES: ReadonlySet<AppPage> = new Set([
   "home",
   "writing",
   "knowledge",
+  "statistics",
   "settings",
 ]);
 

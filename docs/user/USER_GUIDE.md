@@ -4,7 +4,7 @@
 
 OPALUS is a **desktop writing and project knowledge application**. You organize novels (or other long-form work) with volumes and chapters, keep worldbuilding in a project knowledge base, and optionally use the docked **Agent** rail with materials grounded in **saved** project content.
 
-This guide describes **behavior that exists in OPALUS v0.4.0 Early Access**. See [`LIMITATIONS.md`](./LIMITATIONS.md) for what is out of scope.
+This guide describes **behavior that exists in OPALUS v0.4.2 Early Access**. See [`LIMITATIONS.md`](./LIMITATIONS.md) for what is out of scope.
 
 ---
 
@@ -30,10 +30,10 @@ Release notes: [`RELEASE_NOTES.md`](./RELEASE_NOTES.md).
 
 ### Install from GitHub Releases (recommended for most users)
 
-When a **v0.4.0** GitHub Release is published for this repository:
+When a **v0.4.2** GitHub Release is published for this repository:
 
 1. Open the repository’s **Releases** page on GitHub.
-2. Download **`OPALUS_0.4.0_x64-setup.exe`** (Windows x64).
+2. Download **`OPALUS_0.4.2_x64-setup.exe`** (Windows x64).
 3. Run the installer.
 
 **SmartScreen (unsigned installer):** OPALUS Early Access builds are **not code-signed**. Windows may show **“Windows protected your PC—*. If you downloaded the file from this project’s official GitHub Release, you can choose **More info** →**Run anyway**. Do not run installers from unknown mirrors.
@@ -120,7 +120,9 @@ Export uses a system Chinese-capable font when available. Markdown markers are l
 
 The **Agent** panel is a multi-chat column: create or switch chats, then ask about any project by name. You can **Attach file**, or paste a long block (about **500+** characters)—OPALUS stages that paste automatically. Ask the Agent to import into a project/volume; it must show a confirmation proposal before chapters are created. The Agent cannot open arbitrary disk paths—only dialog-selected or auto-staged pasted content.
 
-Word-count and progress dashboards are **not** finished product features yet.
+### Statistics
+
+Open **Statistics** in the sidebar for a local progress board: workspace totals (all projects), per-project writing and knowledge breakdowns, and a recent-activity list. Chapter character counts update when you save chapter bodies (Unicode characters, matching the editor). Counts come from your local database only—no cloud analytics.
 
 ---
 

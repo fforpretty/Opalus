@@ -14,6 +14,7 @@ const NAV_ICONS: Record<AppPage, IconName> = {
   home: "home",
   writing: "writing",
   knowledge: "knowledge",
+  statistics: "graph",
   settings: "settings",
 };
 

@@ -189,18 +189,46 @@ pub fn update_content(
     connection: &Connection,
     id: &str,
     content: &str,
+    word_count: i64,
     updated_at: &str,
 ) -> Result<(), AppError> {
     let changed = connection.execute(
         "UPDATE chapters
-         SET content = ?2, updated_at = ?3
+         SET content = ?2, word_count = ?3, updated_at = ?4
          WHERE id = ?1",
-        params![id, content, updated_at],
+        params![id, content, word_count, updated_at],
     )?;
     if changed == 0 {
         return Err(AppError::NotFound(format!("chapter not found: {id}")));
     }
     Ok(())
+}
+
+/// Unicode scalar count — matches JS `[...content].length` for editor display.
+pub fn unicode_char_count(content: &str) -> i64 {
+    content.chars().count() as i64
+}
+
+/// Recompute `word_count` for every chapter from stored content.
+pub fn backfill_word_counts(connection: &Connection) -> Result<u64, AppError> {
+    let mut stmt = connection.prepare("SELECT id, content FROM chapters")?;
+    let rows = stmt.query_map([], |row| {
+        let id: String = row.get(0)?;
+        let content: String = row.get(1)?;
+        Ok((id, content))
+    })?;
+
+    let mut updated = 0u64;
+    for row in rows {
+        let (id, content) = row?;
+        let count = unicode_char_count(&content);
+        let changed = connection.execute(
+            "UPDATE chapters SET word_count = ?2 WHERE id = ?1 AND word_count != ?2",
+            params![id, count],
+        )?;
+        updated += changed as u64;
+    }
+    Ok(updated)
 }
 
 pub fn set_sort_order(

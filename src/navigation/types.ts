@@ -1,4 +1,9 @@
-export type AppPage = "home" | "writing" | "knowledge" | "settings";
+export type AppPage =
+  | "home"
+  | "writing"
+  | "knowledge"
+  | "statistics"
+  | "settings";
 
 export type NavItem = {
   id: AppPage;
