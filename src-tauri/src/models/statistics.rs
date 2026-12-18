@@ -1,4 +1,4 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::models::{ChapterStatus, ProjectStatus};
 
@@ -61,6 +61,64 @@ pub struct WritingActivityStats {
     pub series_90: Vec<WritingDayPoint>,
 }
 
+#[derive(Debug, Clone, Deserialize)]
+pub struct PersistWritingFocusSegmentInput {
+    pub activity_kind: String,
+    pub project_id: Option<String>,
+    pub entity_id: String,
+    pub started_at: String,
+    pub ended_at: String,
+    pub active_seconds: i64,
+    pub added_chars: i64,
+    pub removed_chars: i64,
+    pub local_day: String,
+    pub status: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct FocusPeriodTotals {
+    pub active_seconds: i64,
+    pub session_count: i64,
+    pub avg_session_seconds: i64,
+    pub max_session_seconds: i64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct FocusDayPoint {
+    pub day: String,
+    pub active_seconds: i64,
+    pub session_count: i64,
+    /// True when at least one focus session row exists for this day.
+    pub recorded: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct FocusRecentSession {
+    pub id: String,
+    pub activity_kind: String,
+    pub project_id: Option<String>,
+    pub entity_id: String,
+    pub started_at: String,
+    pub ended_at: String,
+    pub active_seconds: i64,
+    pub status: String,
+    pub local_day: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct WritingFocusStats {
+    pub as_of_day: String,
+    pub today: FocusPeriodTotals,
+    pub week: FocusPeriodTotals,
+    pub month: FocusPeriodTotals,
+    /// Distinct local days with active_seconds > 0 since tracking began.
+    pub active_days: i64,
+    pub series_7: Vec<FocusDayPoint>,
+    pub series_30: Vec<FocusDayPoint>,
+    pub series_90: Vec<FocusDayPoint>,
+    pub recent_sessions: Vec<FocusRecentSession>,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct WorkspaceStatistics {
     pub project_counts: ProjectStatusCounts,
@@ -70,6 +128,7 @@ pub struct WorkspaceStatistics {
     pub relationship_count: i64,
     pub projects: Vec<ProjectStatisticsSummary>,
     pub activity: WritingActivityStats,
+    pub focus: WritingFocusStats,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -144,4 +203,5 @@ pub struct ProjectStatistics {
     pub writing: WritingStatistics,
     pub knowledge: KnowledgeStatistics,
     pub activity: WritingActivityStats,
+    pub focus: WritingFocusStats,
 }

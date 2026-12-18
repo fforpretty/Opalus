@@ -160,6 +160,7 @@ export const zhHans: Record<MessageKey, string> = {
   "settings.workspace.knowledgeGroup": "知识库",
   "settings.workspace.writingOutline": "大纲",
   "settings.workspace.writingProperties": "属性",
+  "settings.workspace.focusRing": "专注度圆环",
   "settings.workspace.knowledgeFilters": "筛选",
   "settings.workspace.knowledgeEntries": "条目列表",
   "settings.workspace.knowledgeDetail": "条目详情",
@@ -290,15 +291,13 @@ export const zhHans: Record<MessageKey, string> = {
   "statistics.writingOverview.descriptionProject":
     "本项目存量总字数，以及开始记账后的新增字符。",
   "statistics.writingOverview.stock": "当前总量",
-  "statistics.writingOverview.stockHint":
-    "已保存章节正文的字符数，含 Markdown 标记。",
+  "statistics.writingOverview.stockHint": "已保存章节正文字符数（含 Markdown）。",
   "statistics.writingOverview.todayAdded": "今日新增",
   "statistics.writingOverview.weekAdded": "本周新增",
   "statistics.writingOverview.monthAdded": "本月新增",
   "statistics.writingOverview.netLine": "净增长 {net} · 删除 {removed}",
   "statistics.writingOverview.activeDays": "活跃写作天数",
-  "statistics.writingOverview.activeDaysHint":
-    "开始记账后出现过字数变化的天数，不回填更早记录。",
+  "statistics.writingOverview.activeDaysHint": "有字数变化的天数；不回填更早记录。",
 
   "statistics.activityChart.title": "每日写作活动",
   "statistics.activityChart.hint":
@@ -311,6 +310,39 @@ export const zhHans: Record<MessageKey, string> = {
   "statistics.activityChart.dayTooltip":
     "{day}：新增 {added}，净增长 {net}",
   "statistics.activityChart.span": "{start} → {end}",
+
+  "statistics.focusOverview.title": "有效编辑时间",
+  "statistics.focusOverview.description":
+    "写作、知识库与 Agent 输入计入；不含空闲停留。",
+  "statistics.focusOverview.today": "今日",
+  "statistics.focusOverview.week": "本周",
+  "statistics.focusOverview.month": "本月",
+  "statistics.focusOverview.sessionsLine": "{count} 个会话",
+  "statistics.focusOverview.avgSession": "平均会话（本周）",
+  "statistics.focusOverview.avgSessionHint": "本周平均有效时长。",
+  "statistics.focusOverview.longestSession": "最长会话（本周）",
+  "statistics.focusOverview.longestSessionHint": "本周最长一次会话。",
+  "statistics.focusOverview.activeDays": "活跃编辑天数",
+  "statistics.focusOverview.activeDaysHint": "有有效时间的天数。",
+
+  "statistics.focusChart.title": "每日有效编辑时间",
+  "statistics.focusChart.hint": "柱高为当日有效秒数；无记录日留空。",
+  "statistics.focusChart.empty": "尚无记录。开始编辑或与 Agent 对话后累计。",
+  "statistics.focusChart.range7": "7 天",
+  "statistics.focusChart.range30": "30 天",
+  "statistics.focusChart.range90": "90 天",
+  "statistics.focusChart.dayTooltip":
+    "{day}：{duration} · {sessions} 个会话",
+  "statistics.focusChart.span": "{start} → {end}",
+
+  "statistics.focusSessions.title": "最近编辑会话",
+  "statistics.focusSessions.description": "最近会话；间隔超过 2 分钟会新开。",
+  "statistics.focusSessions.empty": "尚无会话记录。",
+  "statistics.focusSessions.kindChapter": "写作",
+  "statistics.focusSessions.kindKnowledge": "知识库",
+  "statistics.focusSessions.kindAgent": "Agent",
+  "statistics.focusSessions.statusCompleted": "已完成",
+  "statistics.focusSessions.statusInterrupted": "已中断",
 
   "statistics.col.project": "项目",
   "statistics.col.status": "状态",
@@ -648,6 +680,8 @@ export const zhHans: Record<MessageKey, string> = {
   "writing.editor.empty.title": "随时可以开始写",
   "writing.editor.empty.description": "打开目录，或新建一篇文稿即可开写。",
   "writing.editor.startWriting": "开始写作",
+  "writing.focusRing.aria": "专注度 {score}",
+
   "writing.editor.loading": "正在加载章节…",
   "writing.editor.archivedNotice": "此项目已归档。编辑已禁用。",
   "writing.editor.noChapter": "未选择章节",

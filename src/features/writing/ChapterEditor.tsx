@@ -36,6 +36,7 @@ import {
   subscribeEditorFrozen,
 } from "./editorSession";
 import { MilkdownChapterEditor } from "./MilkdownChapterEditor";
+import { endSession as endWritingFocusSession, noteBodyChange } from "./writingFocusTracker";
 import { editorSaveStatusLabel } from "./writingLabels";
 
 type SaveStatus = "idle" | ChapterSaveStatus;
@@ -179,6 +180,7 @@ export const ChapterEditor = forwardRef<ChapterEditorHandle, ChapterEditorProps>
     }, []);
 
     const discardAndClear = useCallback(() => {
+      endWritingFocusSession("leave");
       loadTokenRef.current += 1;
       controllerRef.current?.cancel();
       acceptChangesRef.current = false;
@@ -196,6 +198,8 @@ export const ChapterEditor = forwardRef<ChapterEditorHandle, ChapterEditorProps>
 
     const applyLoadedChapter = useCallback(
       (chapterId: string, chapterTitle: string, content: string) => {
+        // Remount / Agent reload / chapter switch — close prior focus session.
+        endWritingFocusSession("switch");
         controllerRef.current?.cancel();
         acceptChangesRef.current = false;
         activityPendingRef.current = false;
@@ -331,6 +335,7 @@ export const ChapterEditor = forwardRef<ChapterEditorHandle, ChapterEditorProps>
         },
       });
       return () => {
+        endWritingFocusSession("leave");
         setEditorDirtyChecker(null);
         registerLeaveSource("chapter", null);
         registerWorkspaceSaveShortcut("chapter", null);
@@ -429,6 +434,7 @@ export const ChapterEditor = forwardRef<ChapterEditorHandle, ChapterEditorProps>
 
     useEffect(() => {
       if (!chapter) {
+        endWritingFocusSession("leave");
         loadTokenRef.current += 1;
         controllerRef.current?.cancel();
         acceptChangesRef.current = false;
@@ -521,7 +527,8 @@ export const ChapterEditor = forwardRef<ChapterEditorHandle, ChapterEditorProps>
     }
 
     function handleMarkdownChange(markdown: string) {
-      if (activeChapterIdRef.current === null) {
+      const chapterId = activeChapterIdRef.current;
+      if (chapterId === null) {
         return;
       }
 
@@ -548,11 +555,18 @@ export const ChapterEditor = forwardRef<ChapterEditorHandle, ChapterEditorProps>
         }
         // Pre-accept keystrokes/IME produced a divergent export — keep the
         // loaded SQLite baseline and persist through the normal save path.
+        const previous = draftRef.current;
         draftRef.current = decision.draft;
         setDraft(decision.draft);
         activityPendingRef.current = true;
         setStatus("dirty");
         setError(null);
+        noteBodyChange({
+          projectId,
+          chapterId,
+          previousContent: previous,
+          content: decision.draft,
+        });
         controllerRef.current?.schedule();
         return;
       }
@@ -561,12 +575,21 @@ export const ChapterEditor = forwardRef<ChapterEditorHandle, ChapterEditorProps>
         return;
       }
 
+      const previous = draftRef.current;
       setDraft(markdown);
       draftRef.current = markdown;
       // Keep UI in sync immediately; controller also emits dirty/clean.
       if (markdown !== baselineRef.current) {
         activityPendingRef.current = true;
         setStatus((current) => (current === "saving" ? current : "dirty"));
+      }
+      if (markdown !== previous) {
+        noteBodyChange({
+          projectId,
+          chapterId,
+          previousContent: previous,
+          content: markdown,
+        });
       }
       controllerRef.current?.schedule();
     }

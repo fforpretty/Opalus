@@ -45,6 +45,11 @@ import {
   subscribeFindCaseSensitive,
 } from "../preferences/findCaseSensitiveStore";
 import {
+  getFocusRingVisible,
+  setAndPersistFocusRingVisible,
+  subscribeFocusRingVisible,
+} from "../preferences/focusRingVisibleStore";
+import {
   getThemePreference,
   setAndPersistThemePreference,
   subscribeThemePreference,
@@ -142,6 +147,9 @@ export function SettingsPage({
   const [paneDefaults, setPaneDefaults] = useState<WorkspacePaneDefaults>(() =>
     readWorkspacePaneDefaults(),
   );
+  const [focusRingVisible, setFocusRingVisible] = useState(() =>
+    getFocusRingVisible(),
+  );
   const [layoutResetFlash, setLayoutResetFlash] = useState(false);
   const [agentPanelExpanded, setAgentPanelExpanded] = useState(() =>
     getAgentPanelExpanded(),
@@ -190,6 +198,10 @@ export function SettingsPage({
 
   useEffect(() => {
     return subscribeFindCaseSensitive(setFindCaseSensitive);
+  }, []);
+
+  useEffect(() => {
+    return subscribeFocusRingVisible(setFocusRingVisible);
   }, []);
 
   useEffect(() => {
@@ -548,6 +560,13 @@ export function SettingsPage({
                         "writingPropertiesOpen",
                         value,
                       )
+                    }
+                  />
+                  <SettingsToggleRow
+                    label={t("settings.workspace.focusRing")}
+                    checked={focusRingVisible}
+                    onCheckedChange={(value) =>
+                      setAndPersistFocusRingVisible(value)
                     }
                   />
                 </div>

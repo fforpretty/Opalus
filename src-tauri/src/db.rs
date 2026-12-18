@@ -68,6 +68,14 @@ const MIGRATIONS: &[(&str, &str)] = &[
         "0014_writing_day_stats",
         include_str!("../migrations/0014_writing_day_stats.sql"),
     ),
+    (
+        "0015_writing_focus_sessions",
+        include_str!("../migrations/0015_writing_focus_sessions.sql"),
+    ),
+    (
+        "0016_writing_focus_activity_kinds",
+        include_str!("../migrations/0016_writing_focus_activity_kinds.sql"),
+    ),
 ];
 
 /// Known migration version ids in apply order (derived from [`MIGRATIONS`], not a second list).

@@ -49,6 +49,10 @@ import type {
 } from "../../types/agent";
 import { canSubmitAskAi } from "../ai/projectAskAi";
 import {
+  endSession as endWritingFocusSession,
+  noteActivity,
+} from "../writing/writingFocusTracker";
+import {
   clearAllChapterAttaches,
   clearChapterAttaches,
   getChapterAttaches,
@@ -102,6 +106,8 @@ type AgentWorkspaceProps = {
   restoreGeneration?: number;
   /** Currently open Writing chapter, if any. */
   currentWritingChapter?: AgentChapterAttach | null;
+  /** Optional Agent-bound project for focus attribution (may be null). */
+  boundProjectId?: string | null;
   onOpenWritingProject: (projectId: string) => Promise<boolean>;
   onOpenChapter: (projectId: string, chapterId: string) => Promise<boolean>;
   onOpenKnowledgeEntry: (
@@ -117,6 +123,7 @@ export const AgentWorkspace = forwardRef<
   {
     restoreGeneration = 0,
     currentWritingChapter = null,
+    boundProjectId = null,
     onOpenWritingProject,
     onOpenChapter,
     onOpenKnowledgeEntry,
@@ -128,6 +135,8 @@ export const AgentWorkspace = forwardRef<
   const bodyRef = useRef<HTMLDivElement>(null);
   const askRequestIdRef = useRef(0);
   const activeSessionIdRef = useRef<string | null>(null);
+  const queryRef = useRef("");
+  const boundProjectIdRef = useRef<string | null>(boundProjectId);
   const handledNavCallIdsRef = useRef<Set<string>>(new Set());
   const onOpenWritingProjectRef = useRef(onOpenWritingProject);
   const onOpenChapterRef = useRef(onOpenChapter);
@@ -170,6 +179,8 @@ export const AgentWorkspace = forwardRef<
   const [rewindNotice, setRewindNotice] = useState<string | null>(null);
 
   activeSessionIdRef.current = activeSessionId;
+  queryRef.current = query;
+  boundProjectIdRef.current = boundProjectId;
 
   function applyAttachResult(
     result: ReturnType<typeof tryAttachChapter>,
@@ -295,6 +306,12 @@ export const AgentWorkspace = forwardRef<
   }, [activeSessionId]);
 
   useEffect(() => {
+    return () => {
+      endWritingFocusSession("leave");
+    };
+  }, []);
+
+  useEffect(() => {
     const el = bodyRef.current;
     if (!el) {
       return;
@@ -339,6 +356,7 @@ export const AgentWorkspace = forwardRef<
   }
 
   async function selectSession(sessionId: string) {
+    endWritingFocusSession("switch");
     setSessionBusy(true);
     try {
       const session = await agentGetSession(sessionId);
@@ -1249,7 +1267,24 @@ export const AgentWorkspace = forwardRef<
                   rows={3}
                   value={query}
                   disabled={!activeSessionId}
-                  onChange={(event) => setQuery(event.target.value)}
+                  onChange={(event) => {
+                    const next = event.target.value;
+                    const previous = queryRef.current;
+                    const sessionId = activeSessionIdRef.current;
+                    setQuery(next);
+                    if (sessionId) {
+                      noteActivity({
+                        activityKind: "agent",
+                        projectId:
+                          boundProjectIdRef.current ??
+                          currentWritingChapter?.projectId ??
+                          null,
+                        entityId: sessionId,
+                        previousContent: previous,
+                        content: next,
+                      });
+                    }
+                  }}
                   onKeyDown={handleInputKeyDown}
                   onPaste={handleInputPaste}
                   placeholder={t("agent.workspace.placeholderUnbound")}

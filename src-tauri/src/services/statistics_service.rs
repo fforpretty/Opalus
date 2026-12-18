@@ -1,13 +1,17 @@
 use std::collections::HashMap;
 
 use rusqlite::Connection;
+use uuid::Uuid;
 
 use crate::error::AppError;
 use crate::models::{
-    ActivityPeriodTotals, KnowledgeStatistics, ProjectStatistics, WorkspaceStatistics,
-    WritingActivityStats, WritingDayPoint, WritingStatistics,
+    ActivityPeriodTotals, FocusDayPoint, FocusPeriodTotals, FocusRecentSession, KnowledgeStatistics,
+    PersistWritingFocusSegmentInput, ProjectStatistics, WorkspaceStatistics, WritingActivityStats,
+    WritingDayPoint, WritingFocusStats, WritingStatistics,
 };
-use crate::repositories::{statistics_repository, writing_activity_repository};
+use crate::repositories::{
+    statistics_repository, writing_activity_repository, writing_focus_repository,
+};
 use crate::services::project_guard;
 use crate::time_util::{
     calendar_day_range_inclusive, local_calendar_day, shift_calendar_day, start_of_iso_week,
@@ -15,6 +19,7 @@ use crate::time_util::{
 };
 
 const RECENT_CHAPTER_LIMIT: usize = 10;
+const RECENT_FOCUS_SESSION_LIMIT: usize = 8;
 
 fn period_totals(
     connection: &Connection,
@@ -97,6 +102,138 @@ fn build_activity(
     })
 }
 
+fn focus_period_totals(
+    connection: &Connection,
+    project_id: Option<&str>,
+    start: &str,
+    end: &str,
+) -> Result<FocusPeriodTotals, AppError> {
+    let totals = writing_focus_repository::sum_range(connection, project_id, start, end)?;
+    let avg = if totals.session_count > 0 {
+        totals.active_seconds / totals.session_count
+    } else {
+        0
+    };
+    Ok(FocusPeriodTotals {
+        active_seconds: totals.active_seconds,
+        session_count: totals.session_count,
+        avg_session_seconds: avg,
+        max_session_seconds: totals.max_session_seconds,
+    })
+}
+
+fn build_focus_series(
+    connection: &Connection,
+    project_id: Option<&str>,
+    as_of_day: &str,
+    days: i64,
+) -> Result<Vec<FocusDayPoint>, AppError> {
+    let start = shift_calendar_day(as_of_day, -(days - 1)).ok_or_else(|| {
+        AppError::Validation(format!("invalid as_of_day for focus series: {as_of_day}"))
+    })?;
+    let range = calendar_day_range_inclusive(&start, as_of_day).ok_or_else(|| {
+        AppError::Validation(format!("invalid day range {start}..{as_of_day}"))
+    })?;
+    let rows =
+        writing_focus_repository::list_days_in_range(connection, project_id, &start, as_of_day)?;
+    let mut by_day: HashMap<String, writing_focus_repository::FocusDayRow> = HashMap::new();
+    for row in rows {
+        by_day.insert(row.day.clone(), row);
+    }
+    Ok(range
+        .into_iter()
+        .map(|day| {
+            if let Some(row) = by_day.get(&day) {
+                FocusDayPoint {
+                    day,
+                    active_seconds: row.active_seconds,
+                    session_count: row.session_count,
+                    recorded: true,
+                }
+            } else {
+                FocusDayPoint {
+                    day,
+                    active_seconds: 0,
+                    session_count: 0,
+                    recorded: false,
+                }
+            }
+        })
+        .collect())
+}
+
+fn build_focus(
+    connection: &Connection,
+    project_id: Option<&str>,
+    as_of_day: &str,
+) -> Result<WritingFocusStats, AppError> {
+    let week_start = start_of_iso_week(as_of_day).ok_or_else(|| {
+        AppError::Validation(format!("invalid as_of_day for focus week: {as_of_day}"))
+    })?;
+    let month_start = start_of_month(as_of_day).ok_or_else(|| {
+        AppError::Validation(format!("invalid as_of_day for focus month: {as_of_day}"))
+    })?;
+    let recent = writing_focus_repository::list_recent_sessions(
+        connection,
+        project_id,
+        RECENT_FOCUS_SESSION_LIMIT,
+    )?;
+
+    Ok(WritingFocusStats {
+        as_of_day: as_of_day.to_string(),
+        today: focus_period_totals(connection, project_id, as_of_day, as_of_day)?,
+        week: focus_period_totals(connection, project_id, &week_start, as_of_day)?,
+        month: focus_period_totals(connection, project_id, &month_start, as_of_day)?,
+        active_days: writing_focus_repository::count_active_days(connection, project_id)?,
+        series_7: build_focus_series(connection, project_id, as_of_day, 7)?,
+        series_30: build_focus_series(connection, project_id, as_of_day, 30)?,
+        series_90: build_focus_series(connection, project_id, as_of_day, 90)?,
+        recent_sessions: recent
+            .into_iter()
+            .map(|row| FocusRecentSession {
+                id: row.id,
+                activity_kind: row.activity_kind,
+                project_id: row.project_id,
+                entity_id: row.entity_id,
+                started_at: row.started_at,
+                ended_at: row.ended_at,
+                active_seconds: row.active_seconds,
+                status: row.status,
+                local_day: row.local_day,
+            })
+            .collect(),
+    })
+}
+
+pub fn persist_writing_focus_segments(
+    connection: &Connection,
+    segments: Vec<PersistWritingFocusSegmentInput>,
+) -> Result<(), AppError> {
+    if segments.is_empty() {
+        return Ok(());
+    }
+    let inserts: Vec<writing_focus_repository::FocusSegmentInsert> = segments
+        .into_iter()
+        .map(|segment| writing_focus_repository::FocusSegmentInsert {
+            id: Uuid::new_v4().to_string(),
+            activity_kind: segment.activity_kind,
+            project_id: segment.project_id,
+            entity_id: segment.entity_id,
+            started_at: segment.started_at,
+            ended_at: segment.ended_at,
+            active_seconds: segment.active_seconds,
+            added_chars: segment.added_chars,
+            removed_chars: segment.removed_chars,
+            local_day: segment.local_day,
+            status: segment.status,
+        })
+        .collect();
+    let tx = connection.unchecked_transaction()?;
+    writing_focus_repository::insert_segments(&tx, &inserts)?;
+    tx.commit()?;
+    Ok(())
+}
+
 pub fn get_workspace_statistics(
     connection: &Connection,
 ) -> Result<WorkspaceStatistics, AppError> {
@@ -115,6 +252,7 @@ pub fn get_workspace_statistics_as_of(
         relationship_count: statistics_repository::count_all_relationships(connection)?,
         projects: statistics_repository::list_project_summaries(connection)?,
         activity: build_activity(connection, None, as_of_day)?,
+        focus: build_focus(connection, None, as_of_day)?,
     })
 }
 
@@ -179,6 +317,7 @@ pub fn get_project_statistics_as_of(
         writing,
         knowledge,
         activity: build_activity(connection, Some(project_id), as_of_day)?,
+        focus: build_focus(connection, Some(project_id), as_of_day)?,
     })
 }
 
@@ -441,5 +580,111 @@ mod tests {
             .filter(|p| p.recorded)
             .collect();
         assert_eq!(recorded.len(), 2);
+    }
+
+    #[test]
+    fn focus_stats_aggregate_and_survive_project_delete() {
+        use crate::models::PersistWritingFocusSegmentInput;
+
+        let connection = setup();
+        let (project_id, chapter_id) = seed_chapter(&connection);
+
+        persist_writing_focus_segments(
+            &connection,
+            vec![
+                PersistWritingFocusSegmentInput {
+                    activity_kind: "chapter".to_string(),
+                    project_id: Some(project_id.clone()),
+                    entity_id: chapter_id.clone(),
+                    started_at: "2026-03-18T10:00:00Z".to_string(),
+                    ended_at: "2026-03-18T10:05:00Z".to_string(),
+                    active_seconds: 120,
+                    added_chars: 10,
+                    removed_chars: 0,
+                    local_day: "2026-03-18".to_string(),
+                    status: "completed".to_string(),
+                },
+                PersistWritingFocusSegmentInput {
+                    activity_kind: "knowledge".to_string(),
+                    project_id: Some(project_id.clone()),
+                    entity_id: chapter_id.clone(),
+                    started_at: "2026-03-18T11:00:00Z".to_string(),
+                    ended_at: "2026-03-18T11:01:00Z".to_string(),
+                    active_seconds: 40,
+                    added_chars: 2,
+                    removed_chars: 1,
+                    local_day: "2026-03-18".to_string(),
+                    status: "interrupted".to_string(),
+                },
+                PersistWritingFocusSegmentInput {
+                    activity_kind: "agent".to_string(),
+                    project_id: None,
+                    entity_id: "agent-session-1".to_string(),
+                    started_at: "2026-03-18T12:00:00Z".to_string(),
+                    ended_at: "2026-03-18T12:02:00Z".to_string(),
+                    active_seconds: 60,
+                    added_chars: 20,
+                    removed_chars: 0,
+                    local_day: "2026-03-18".to_string(),
+                    status: "completed".to_string(),
+                },
+            ],
+        )
+        .expect("persist");
+
+        let workspace =
+            get_workspace_statistics_as_of(&connection, "2026-03-18").expect("workspace");
+        assert_eq!(workspace.focus.today.active_seconds, 220);
+        assert_eq!(workspace.focus.today.session_count, 3);
+        assert_eq!(workspace.focus.today.max_session_seconds, 120);
+        assert_eq!(workspace.focus.active_days, 1);
+        assert!(workspace.focus.series_7.iter().any(|p| p.recorded && p.day == "2026-03-18"));
+        assert_eq!(workspace.focus.recent_sessions.len(), 3);
+
+        // Saving chapter content must not invent focus sessions.
+        chapter_service::save_chapter_content_on_day(
+            &connection,
+            SaveChapterContentInput {
+                id: chapter_id,
+                content: "agent rewrite".to_string(),
+            },
+            "2026-03-18",
+        )
+        .expect("save");
+        let after_save =
+            get_workspace_statistics_as_of(&connection, "2026-03-18").expect("workspace");
+        assert_eq!(after_save.focus.today.session_count, 3);
+
+        project_service::delete_project(&connection, &project_id).expect("delete");
+        let after_delete =
+            get_workspace_statistics_as_of(&connection, "2026-03-18").expect("workspace");
+        // Project-scoped rows retained; unbound agent row also remains.
+        assert_eq!(after_delete.focus.today.active_seconds, 220);
+        assert_eq!(after_delete.focus.today.session_count, 3);
+    }
+
+    #[test]
+    fn focus_rejects_negative_active_seconds() {
+        use crate::models::PersistWritingFocusSegmentInput;
+
+        let connection = setup();
+        let (project_id, chapter_id) = seed_chapter(&connection);
+        let err = persist_writing_focus_segments(
+            &connection,
+            vec![PersistWritingFocusSegmentInput {
+                activity_kind: "chapter".to_string(),
+                project_id: Some(project_id),
+                entity_id: chapter_id,
+                started_at: "2026-03-18T10:00:00Z".to_string(),
+                ended_at: "2026-03-18T10:05:00Z".to_string(),
+                active_seconds: -1,
+                added_chars: 0,
+                removed_chars: 0,
+                local_day: "2026-03-18".to_string(),
+                status: "completed".to_string(),
+            }],
+        )
+        .expect_err("negative");
+        assert!(matches!(err, AppError::Validation(_)));
     }
 }

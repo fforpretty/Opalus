@@ -12,3 +12,4 @@ pub mod statistics_repository;
 pub mod tag_repository;
 pub mod volume_repository;
 pub mod writing_activity_repository;
+pub mod writing_focus_repository;

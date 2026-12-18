@@ -184,6 +184,7 @@ export const enUS = {
   "settings.workspace.knowledgeGroup": "Knowledge",
   "settings.workspace.writingOutline": "Outline",
   "settings.workspace.writingProperties": "Properties",
+  "settings.workspace.focusRing": "Focus ring",
   "settings.workspace.knowledgeFilters": "Filters",
   "settings.workspace.knowledgeEntries": "Entry list",
   "settings.workspace.knowledgeDetail": "Entry detail",
@@ -321,7 +322,7 @@ export const enUS = {
     "This project’s stock total and characters added since tracking began.",
   "statistics.writingOverview.stock": "Current total",
   "statistics.writingOverview.stockHint":
-    "Characters in saved chapter bodies, including Markdown markers.",
+    "Saved chapter characters (including Markdown).",
   "statistics.writingOverview.todayAdded": "Added today",
   "statistics.writingOverview.weekAdded": "Added this week",
   "statistics.writingOverview.monthAdded": "Added this month",
@@ -329,7 +330,7 @@ export const enUS = {
     "Net {net} · removed {removed}",
   "statistics.writingOverview.activeDays": "Active writing days",
   "statistics.writingOverview.activeDaysHint":
-    "Days with recorded length changes after tracking started. Earlier history is not backfilled.",
+    "Days with length changes; earlier history is not backfilled.",
 
   "statistics.activityChart.title": "Daily writing activity",
   "statistics.activityChart.hint":
@@ -342,6 +343,41 @@ export const enUS = {
   "statistics.activityChart.dayTooltip":
     "{day}: added {added}, net {net}",
   "statistics.activityChart.span": "{start} → {end}",
+
+  "statistics.focusOverview.title": "Effective editing time",
+  "statistics.focusOverview.description":
+    "Writing, knowledge, and Agent typing count; idle time does not.",
+  "statistics.focusOverview.today": "Today",
+  "statistics.focusOverview.week": "This week",
+  "statistics.focusOverview.month": "This month",
+  "statistics.focusOverview.sessionsLine": "{count} session(s)",
+  "statistics.focusOverview.avgSession": "Avg session (week)",
+  "statistics.focusOverview.avgSessionHint": "Average effective length this week.",
+  "statistics.focusOverview.longestSession": "Longest session (week)",
+  "statistics.focusOverview.longestSessionHint": "Longest session this week.",
+  "statistics.focusOverview.activeDays": "Active editing days",
+  "statistics.focusOverview.activeDaysHint": "Days with recorded effective time.",
+
+  "statistics.focusChart.title": "Daily effective editing time",
+  "statistics.focusChart.hint": "Bar height is effective seconds; empty days stay blank.",
+  "statistics.focusChart.empty":
+    "Nothing recorded yet. Counts start after you edit or chat with Agent.",
+  "statistics.focusChart.range7": "7 days",
+  "statistics.focusChart.range30": "30 days",
+  "statistics.focusChart.range90": "90 days",
+  "statistics.focusChart.dayTooltip":
+    "{day}: {duration} · {sessions} session(s)",
+  "statistics.focusChart.span": "{start} → {end}",
+
+  "statistics.focusSessions.title": "Recent editing sessions",
+  "statistics.focusSessions.description":
+    "Recent sessions; gaps over 2 minutes start a new one.",
+  "statistics.focusSessions.empty": "No sessions yet.",
+  "statistics.focusSessions.kindChapter": "Writing",
+  "statistics.focusSessions.kindKnowledge": "Knowledge",
+  "statistics.focusSessions.kindAgent": "Agent",
+  "statistics.focusSessions.statusCompleted": "Completed",
+  "statistics.focusSessions.statusInterrupted": "Interrupted",
 
   "statistics.col.project": "Project",
   "statistics.col.status": "Status",
@@ -688,6 +724,8 @@ export const enUS = {
     "Delete chapter “{title}”? This will permanently remove {count} chapter(s) including nested children.",
   "writing.chapter.deleteConfirmUnsaved":
     "\n\nThe current chapter has unsaved Markdown. Confirming will discard that draft (content already saved in SQLite for chapters outside this delete is unaffected).",
+
+  "writing.focusRing.aria": "Focus score {score}",
 
   "writing.editor.aria": "Editor",
   "writing.editor.title": "Editor",

@@ -8,6 +8,7 @@ import { bootstrapAutosaveDelayPreference } from "./preferences/autosaveDelaySto
 import { bootstrapAutosavePreference } from "./preferences/autosaveStore";
 import { bootstrapEditorTypography } from "./preferences/editorTypographyStore";
 import { bootstrapFindCaseSensitivePreference } from "./preferences/findCaseSensitiveStore";
+import { bootstrapFocusRingVisiblePreference } from "./preferences/focusRingVisibleStore";
 import { bootstrapSidebarExpandedPreference } from "./preferences/sidebarExpandedStore";
 import {
   applyResolvedTheme,
@@ -32,6 +33,7 @@ bootstrapAutosavePreference();
 bootstrapAutosaveDelayPreference();
 bootstrapEditorTypography();
 bootstrapFindCaseSensitivePreference();
+bootstrapFocusRingVisiblePreference();
 bootstrapAgentRelationshipsPreference();
 bootstrapSidebarExpandedPreference();
 bootstrapAgentPanelPreference();

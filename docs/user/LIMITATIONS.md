@@ -23,7 +23,7 @@ This document lists capabilities that are **out of scope or unfinished today**. 
 
 ## Writing and editor
 
-- Chapter **character counts** and **writing activity** (added/net by local calendar day) update on save and appear on the **Statistics** page. Activity is recorded from this feature onward only—there is still **no** invented historical chart, writing streak gamification, or Agent token/cost dashboard.
+- Chapter **character counts** and **writing activity** (added/net by local calendar day) update on save; **effective editing time** is recorded from chapter editing, knowledge draft edits, and Agent composer typing (2-minute idle session split). Both appear on the **Statistics** page from when tracking began—there is still **no** invented historical chart, writing streak gamification, focus score, or Agent token/cost dashboard.
 - **Theme**, **UI language**, **editor preferences** (autosave on/off, delay presets, body size, line spacing, find match-case default), **workspace pane defaults**, and **Agent rail expand-by-default** persist locally (for example via `localStorage`) and **do change runtime behavior**. They are **not** stored in the SQLite `AppSettings` table yet and are **not** included in database backup/restore; wiping browser/webview storage or using a fresh profile resets them independently of the database.
 - Autosave delay is limited to **presets** (1s / 2s / 5s / 10s); there is no free-form millisecond control.
 - Keyboard shortcuts are **fixed** in this Early Access build (not user-remappable).

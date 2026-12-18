@@ -94,6 +94,26 @@ Daily writing activity aggregates (migration `0014_writing_day_stats`). Rows are
 
 Primary key: `(day, project_id)`. History is not backfilled for days before tracking began.
 
+### 2.3.2 WritingFocusSessions
+
+Effective activity sessions (migrations `0015_writing_focus_sessions`, `0016_writing_focus_activity_kinds`). Rows are written when a user focus session ends (idle ≥ 120s, target switch, leave, or unload)—not from `save_chapter_content`. Sources: chapter editor body changes, knowledge entry draft edits, and Agent composer typing. Agent WRITE tool mutations, import, and hydrate remounts do not create sessions.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| id | TEXT | UUID primary key |
+| activity_kind | TEXT | `chapter` / `knowledge` / `agent` |
+| project_id | TEXT | Project id (nullable for unbound Agent; no FK) |
+| entity_id | TEXT | Chapter id, knowledge entry id, or Agent session id |
+| started_at | TEXT | Session start (ISO UTC) |
+| ended_at | TEXT | Session end (ISO UTC) |
+| active_seconds | INTEGER | Sum of inter-edit gaps ≤ 120s (monotonic clock) |
+| added_chars | INTEGER | Char/fingerprint adds for this local day |
+| removed_chars | INTEGER | Char/fingerprint removes for this local day |
+| local_day | TEXT | Local calendar day `YYYY-MM-DD` for this segment |
+| status | TEXT | `completed` (idle end) or `interrupted` (leave/switch/unload) |
+
+Sessions that cross local midnight are stored as one row per local day. Crash without a successful persist does not invent missing time.
+
 ### 2.4 KnowledgeType
 
 Defines the types of knowledge entries.

@@ -26,6 +26,7 @@ import {
   requestLeaveWorkspace,
   subscribeEditorFrozen,
 } from "./editorSession";
+import { FocusScoreRing } from "./FocusScoreRing";
 import { VolumeChapterTree } from "./VolumeChapterTree";
 import { WritingSplitLayout } from "./WritingSplitLayout";
 import { chapterStatusLabel } from "./writingLabels";
@@ -351,6 +352,7 @@ export function ProjectWorkspace({
           </span>
         </div>
         <div className="project-workspace__toolbar-end">
+          <FocusScoreRing />
           <button
             type="button"
             className={

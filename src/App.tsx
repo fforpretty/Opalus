@@ -48,10 +48,12 @@ export function App() {
    * routeWorkspaceProjectId: Main Writing/Knowledge open project (route fact).
    * agentBoundProjectId: Agent Search/Ask binding; retained when route is null.
    */
-  const [, setProjectContext] = useState<AgentProjectContextState>({
-    routeWorkspaceProjectId: null,
-    agentBoundProjectId: null,
-  });
+  const [projectContext, setProjectContext] = useState<AgentProjectContextState>(
+    {
+      routeWorkspaceProjectId: null,
+      agentBoundProjectId: null,
+    },
+  );
   /**
    * Last Writing workspace project while navigating away (session memory).
    * Kept on Home/Settings leave; cleared on Back-to-list, delete/NOT_FOUND, Restore.
@@ -304,6 +306,7 @@ export function App() {
             ref={agentWorkspaceRef}
             restoreGeneration={restoreGeneration}
             currentWritingChapter={currentWritingChapter}
+            boundProjectId={projectContext.agentBoundProjectId}
             onOpenWritingProject={openWritingProject}
             onOpenChapter={openWritingChapter}
             onOpenKnowledgeEntry={openKnowledgeEntry}

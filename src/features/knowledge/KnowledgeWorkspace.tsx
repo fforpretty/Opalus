@@ -84,6 +84,10 @@ import {
   subscribeEditorFrozen,
 } from "../writing/editorSession";
 import {
+  endSession as endWritingFocusSession,
+  noteActivity,
+} from "../writing/writingFocusTracker";
+import {
   KnowledgeEntryDetail,
   type KnowledgeEntryDraft,
   type RelationshipRow,
@@ -482,6 +486,7 @@ export function KnowledgeWorkspace({
   }, []);
 
   const clearSelection = useCallback(() => {
+    endWritingFocusSession("leave");
     entryTokenRef.current += 1;
     entryTagsTokenRef.current += 1;
     entryRelsTokenRef.current += 1;
@@ -514,6 +519,7 @@ export function KnowledgeWorkspace({
   }, []);
 
   const applyLoadedEntry = useCallback((entry: KnowledgeEntry) => {
+    endWritingFocusSession("switch");
     const customState = loadEntryCustomFieldsState(entry, typesRef.current);
     setLoadedEntry(entry);
     if (!customState.ok) {
@@ -1493,13 +1499,41 @@ export function KnowledgeWorkspace({
     }
   }
 
+  function knowledgeDraftFocusContent(draft: KnowledgeEntryDraft): string {
+    return JSON.stringify({
+      name: draft.name,
+      summary: draft.summary,
+      content: draft.content,
+      customFieldsDraft: draft.customFieldsDraft,
+    });
+  }
+
+  function noteKnowledgeDraftActivity(
+    previous: KnowledgeEntryDraft,
+    next: KnowledgeEntryDraft,
+    entryId: string | null,
+  ) {
+    if (!entryId) {
+      return;
+    }
+    noteActivity({
+      activityKind: "knowledge",
+      projectId: project.id,
+      entityId: entryId,
+      previousContent: knowledgeDraftFocusContent(previous),
+      content: knowledgeDraftFocusContent(next),
+    });
+  }
+
   function handleDraftChange(patch: Partial<KnowledgeEntryDraft>) {
     setDraft((prev) => {
       if (!prev) {
         return prev;
       }
+      const next = { ...prev, ...patch };
+      noteKnowledgeDraftActivity(prev, next, selectedEntryIdRef.current);
       draftHistoryRef.current.pushBeforeChange(prev, cloneDraft);
-      return { ...prev, ...patch };
+      return next;
     });
     setHistoryTick((tick) => tick + 1);
   }
@@ -1509,7 +1543,12 @@ export function KnowledgeWorkspace({
       if (!prev) {
         return prev;
       }
-      return draftHistoryRef.current.undo(prev, cloneDraft) ?? prev;
+      const next = draftHistoryRef.current.undo(prev, cloneDraft);
+      if (!next) {
+        return prev;
+      }
+      noteKnowledgeDraftActivity(prev, next, selectedEntryIdRef.current);
+      return next;
     });
     setHistoryTick((tick) => tick + 1);
   }
@@ -1519,7 +1558,12 @@ export function KnowledgeWorkspace({
       if (!prev) {
         return prev;
       }
-      return draftHistoryRef.current.redo(prev, cloneDraft) ?? prev;
+      const next = draftHistoryRef.current.redo(prev, cloneDraft);
+      if (!next) {
+        return prev;
+      }
+      noteKnowledgeDraftActivity(prev, next, selectedEntryIdRef.current);
+      return next;
     });
     setHistoryTick((tick) => tick + 1);
   }

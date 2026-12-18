@@ -3,6 +3,9 @@ import { EmptyState } from "../components/EmptyState";
 import { subscribeAgentDataChanged } from "../features/agent/agentDataChanged";
 import { StatisticsActivityChart } from "../features/statistics/StatisticsActivityChart";
 import { StatisticsActivitySection } from "../features/statistics/StatisticsActivitySection";
+import { StatisticsFocusChart } from "../features/statistics/StatisticsFocusChart";
+import { StatisticsFocusOverview } from "../features/statistics/StatisticsFocusOverview";
+import { StatisticsFocusSessions } from "../features/statistics/StatisticsFocusSessions";
 import { StatisticsKnowledgeSection } from "../features/statistics/StatisticsKnowledgeSection";
 import { StatisticsOverviewSection } from "../features/statistics/StatisticsOverviewSection";
 import { StatisticsWritingOverview } from "../features/statistics/StatisticsWritingOverview";
@@ -246,6 +249,9 @@ export function StatisticsPage({
               variant="workspace"
             />
             <StatisticsActivityChart activity={workspace.activity} />
+            <StatisticsFocusOverview focus={workspace.focus} />
+            <StatisticsFocusChart focus={workspace.focus} />
+            <StatisticsFocusSessions sessions={workspace.focus.recent_sessions} />
             <StatisticsOverviewSection
               workspace={workspace}
               onSelectProject={openProjectScope}

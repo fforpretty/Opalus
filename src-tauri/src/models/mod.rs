@@ -49,9 +49,10 @@ pub use relationship_suggestion::{
 pub use search::{escape_like_pattern, SearchHit, SearchProjectInput};
 pub use statistics::{
     ActivityPeriodTotals, ChapterStatusCounts, ChapterWordBucket, ChapterWordExtreme,
-    KnowledgeStatistics, KnowledgeTypeCount, ProjectStatistics, ProjectStatisticsSummary,
+    FocusDayPoint, FocusPeriodTotals, FocusRecentSession, KnowledgeStatistics, KnowledgeTypeCount,
+    PersistWritingFocusSegmentInput, ProjectStatistics, ProjectStatisticsSummary,
     ProjectStatusCounts, RecentChapterStat, VolumeWordCount, WorkspaceStatistics,
-    WritingActivityStats, WritingDayPoint, WritingStatistics,
+    WritingActivityStats, WritingDayPoint, WritingFocusStats, WritingStatistics,
 };
 pub use tag::{CreateTagInput, RenameTagInput, Tag, TagDeletePreview};
 pub use volume::{CreateVolumeInput, DeletePreview, MoveDirection, UpdateVolumeInput, Volume};

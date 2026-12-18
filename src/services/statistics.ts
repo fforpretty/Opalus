@@ -49,6 +49,57 @@ export type WritingActivityStats = {
   series_90: WritingDayPoint[];
 };
 
+export type FocusPeriodTotals = {
+  active_seconds: number;
+  session_count: number;
+  avg_session_seconds: number;
+  max_session_seconds: number;
+};
+
+export type FocusDayPoint = {
+  day: string;
+  active_seconds: number;
+  session_count: number;
+  recorded: boolean;
+};
+
+export type FocusRecentSession = {
+  id: string;
+  activity_kind: string;
+  project_id: string | null;
+  entity_id: string;
+  started_at: string;
+  ended_at: string;
+  active_seconds: number;
+  status: string;
+  local_day: string;
+};
+
+export type WritingFocusStats = {
+  as_of_day: string;
+  today: FocusPeriodTotals;
+  week: FocusPeriodTotals;
+  month: FocusPeriodTotals;
+  active_days: number;
+  series_7: FocusDayPoint[];
+  series_30: FocusDayPoint[];
+  series_90: FocusDayPoint[];
+  recent_sessions: FocusRecentSession[];
+};
+
+export type PersistWritingFocusSegmentInput = {
+  activity_kind: "chapter" | "knowledge" | "agent";
+  project_id: string | null;
+  entity_id: string;
+  started_at: string;
+  ended_at: string;
+  active_seconds: number;
+  added_chars: number;
+  removed_chars: number;
+  local_day: string;
+  status: "completed" | "interrupted";
+};
+
 export type WorkspaceStatistics = {
   project_counts: ProjectStatusCounts;
   chapter_count: number;
@@ -57,6 +108,7 @@ export type WorkspaceStatistics = {
   relationship_count: number;
   projects: ProjectStatisticsSummary[];
   activity: WritingActivityStats;
+  focus: WritingFocusStats;
 };
 
 export type VolumeWordCount = {
@@ -123,6 +175,7 @@ export type ProjectStatistics = {
   writing: WritingStatistics;
   knowledge: KnowledgeStatistics;
   activity: WritingActivityStats;
+  focus: WritingFocusStats;
 };
 
 export function getWorkspaceStatistics(): Promise<WorkspaceStatistics> {
@@ -135,4 +188,10 @@ export function getProjectStatistics(
   return invokeCommand<ProjectStatistics>("get_project_statistics", {
     projectId,
   });
+}
+
+export function persistWritingFocusSegments(
+  segments: PersistWritingFocusSegmentInput[],
+): Promise<void> {
+  return invokeCommand<void>("persist_writing_focus_segments", { segments });
 }
