@@ -823,14 +823,30 @@ A Proposal is a **user-visible intent to mutate**, not a mutation — used for D
 
 **Decision:**
 
-1. Writers may **attach up to three saved chapters** as Agent context chips for the **current Agent chat session** (memory only; not a Policy bind).
-2. Affordance mirrors Cursor file attach: removable chips above the Agent input; Writing **Send to Agent**; Agent **Add chapter** picker; optional **Add current chapter** when Writing has a chapter open.
-3. Opening a chapter does **not** auto-attach. Cross-project attach **replaces** the chip list with the new chapter.
-4. On submit, the client sends `focused_chapter_ids`; the runtime loads **saved** bodies (truncated to the existing chapter excerpt budget), appends an untrusted “Focused chapters” block to the model user turn, and keeps the journal user text free of that dump.
-5. Clear chips on Restore success, chapter delete (Writing or confirmed Agent delete), and when the user removes a chip. Missing chapters are skipped at inject time.
-6. Does **not** include unsaved editor drafts, `@` mention parsing, knowledge-entry attach, or whole-volume attach in this ADR.
+1. Writers may **attach up to three saved chapters** and/or **up to three saved knowledge entries** as Agent context chips for the **current Agent chat session** (memory only; not a Policy bind).
+2. Affordance mirrors Cursor file attach: removable chips above the Agent input; optional **Add current chapter** / **Add current knowledge entry** when Writing/Knowledge has that document open.
+3. Opening a chapter or entry does **not** auto-attach chips. Cross-project attach **replaces** that kind’s chip list with the new item.
+4. On submit, the client sends `focused_chapter_ids` / `focused_entry_ids` from explicit chips when present. It does **not** inject the open document on every turn. Only when chips for that kind are empty **and** the user message appears to refer to the open Writing/Knowledge document (deixis / edit-the-open-thing heuristics) does the client fall back to the currently open chapter or entry. The runtime loads **saved** bodies (truncated to the existing excerpt budget), appends untrusted “Focused chapters” / “Focused knowledge entries” blocks to the model user turn, and keeps the journal user text free of that dump.
+5. Clear chips on Restore success, document delete (UI or confirmed Agent delete), and when the user removes a chip. Missing ids are skipped at inject time.
+6. Does **not** include unsaved editor drafts, `@` mention parsing, or whole-volume attach in this ADR.
 
-**Why:** Authors need Cursor-like explicit context for a chapter without resurrecting a hard project-bind lock or stuffing untrusted full text from the frontend.
+**Why:** Authors need Cursor-like explicit attach, plus a narrow fallback when they clearly mean the open document but forgot chips—without stuffing that document into every unrelated Agent turn.
 
 **Not decided here:** Persisting attaches in SQLite with the chat row; `@` grammar in the textarea.
+
+---
+
+## ADR-034 — Optional account identity (Supabase Auth)
+
+**Status:** Accepted (Phase 5: security review + release readiness).
+
+**Decision:**
+
+1. OPALUS supports **optional** login. Unauthenticated use of local writing, knowledge, and Agent remains fully available.
+2. Account identity is separate from local SQLite project data. Sign-in / sign-out / auth outages must not delete, lock, or rewrite writing data.
+3. Rust is the **sole** holder of auth sessions. The frontend receives only desensitized DTOs (`AccountView` with `session_status`, sign-up / sign-out results) — never access/refresh tokens.
+4. Session secrets use OS keyring service `com.opalus.app.account`, isolated from AI keys (`com.opalus.app.ai-provider`). No plaintext file / SQLite / localStorage fallback when keyring is unavailable; sign-in refuses persistence when keyring is unavailable.
+5. Current provider is Supabase Auth (public Project URL + publishable key only) via Rust `ureq`. Startup restores keyring sessions and refreshes when access tokens are expired or within a 120s skew; refresh mutations are serialized so refresh tokens are not double-consumed. Network failures do not delete valid refresh credentials. Sign-out that cannot delete Keyring writes a non-restorable tombstone when possible; refresh persist failures keep the new session in memory, surface `persist_failed`, and retry on later account reads. Cloud sync, backup, billing, and teams remain out of scope until a later ADR / phase.
+
+**Why:** Establish a safe identity foundation for future cloud features without gating the offline-first desktop product.
 

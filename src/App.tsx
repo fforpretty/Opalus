@@ -4,6 +4,7 @@ import {
   type AgentWorkspaceHandle,
 } from "./features/agent/AgentWorkspace";
 import type { AgentChapterAttach } from "./features/agent/agentChapterAttach";
+import type { AgentKnowledgeAttach } from "./features/agent/agentKnowledgeAttach";
 import {
   applyRouteWorkspaceProjectId,
   bindAgentProjectId,
@@ -71,6 +72,9 @@ export function App() {
   /** Open Writing chapter for Agent “add current chapter”. */
   const [currentWritingChapter, setCurrentWritingChapter] =
     useState<AgentChapterAttach | null>(null);
+  /** Open Knowledge entry for Agent default / “add current entry”. */
+  const [currentKnowledgeEntry, setCurrentKnowledgeEntry] =
+    useState<AgentKnowledgeAttach | null>(null);
   const agentWorkspaceRef = useRef<AgentWorkspaceHandle>(null);
 
   useEffect(() => installAppCloseGuard(), []);
@@ -100,6 +104,7 @@ export function App() {
     setLastWritingWorkspaceProjectId(null);
     setLastKnowledgeWorkspaceProjectId(null);
     setCurrentWritingChapter(null);
+    setCurrentKnowledgeEntry(null);
     setRestoreGeneration((generation) => generation + 1);
     setActivePage("settings");
   }
@@ -136,6 +141,9 @@ export function App() {
     setCurrentWritingChapter((prev) =>
       prev?.projectId === deletedProjectId ? null : prev,
     );
+    setCurrentKnowledgeEntry((prev) =>
+      prev?.projectId === deletedProjectId ? null : prev,
+    );
   }
 
   /**
@@ -151,6 +159,12 @@ export function App() {
     );
     setLastKnowledgeWorkspaceProjectId((prev) =>
       prev === failedProjectId ? null : prev,
+    );
+    setCurrentWritingChapter((prev) =>
+      prev?.projectId === failedProjectId ? null : prev,
+    );
+    setCurrentKnowledgeEntry((prev) =>
+      prev?.projectId === failedProjectId ? null : prev,
     );
   }
 
@@ -306,6 +320,7 @@ export function App() {
             ref={agentWorkspaceRef}
             restoreGeneration={restoreGeneration}
             currentWritingChapter={currentWritingChapter}
+            currentKnowledgeEntry={currentKnowledgeEntry}
             boundProjectId={projectContext.agentBoundProjectId}
             onOpenWritingProject={openWritingProject}
             onOpenChapter={openWritingChapter}
@@ -329,6 +344,7 @@ export function App() {
           onRememberKnowledgeWorkspaceProjectId:
             rememberKnowledgeWorkspaceProjectId,
           onWritingChapterChange: setCurrentWritingChapter,
+          onKnowledgeEntryChange: setCurrentKnowledgeEntry,
           onAddSelectionToChat: handleAddSelectionToChat,
           onProjectDeleted: handleProjectDeleted,
           onProjectNotFound: handleProjectNotFound,
@@ -355,6 +371,7 @@ type PageCallbacks = {
   onRememberWritingWorkspaceProjectId: (projectId: string | null) => void;
   onRememberKnowledgeWorkspaceProjectId: (projectId: string | null) => void;
   onWritingChapterChange: (chapter: AgentChapterAttach | null) => void;
+  onKnowledgeEntryChange: (entry: AgentKnowledgeAttach | null) => void;
   onAddSelectionToChat: (input: {
     text: string;
     sourceLabel: string;
@@ -412,6 +429,7 @@ function renderPage(page: AppPage, callbacks: PageCallbacks) {
           onBindProjectToAgent={callbacks.onBindProjectToAgent}
           onProjectDeleted={callbacks.onProjectDeleted}
           onProjectNotFound={callbacks.onProjectNotFound}
+          onKnowledgeEntryChange={callbacks.onKnowledgeEntryChange}
         />
       );
     case "statistics":

@@ -6,6 +6,7 @@ import {
   MAX_AGENT_CHAPTER_ATTACHES,
   removeChapterAttach,
   removeChapterAttachEverywhere,
+  resolveFocusedChaptersForSubmit,
   tryAttachChapter,
 } from "./agentChapterAttach";
 
@@ -92,5 +93,21 @@ describe("agentChapterAttach", () => {
     removeChapterAttachEverywhere("c1");
     expect(getChapterAttaches("s2")).toEqual([]);
     clearChapterAttaches("s2");
+  });
+
+  it("defaults to the open writing chapter when no chips are attached", () => {
+    const current = {
+      projectId: "p1",
+      chapterId: "c-open",
+      title: "Open",
+    };
+    expect(resolveFocusedChaptersForSubmit([], current)).toEqual([current]);
+    expect(resolveFocusedChaptersForSubmit([], null)).toEqual([]);
+    expect(
+      resolveFocusedChaptersForSubmit(
+        [{ projectId: "p1", chapterId: "c1", title: "Pinned" }],
+        current,
+      ),
+    ).toEqual([{ projectId: "p1", chapterId: "c1", title: "Pinned" }]);
   });
 });

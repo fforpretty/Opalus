@@ -78,6 +78,27 @@ export const zhHans: Record<MessageKey, string> = {
     "数据库当前不可用。请待恢复完成后再试。",
   "errors.aiProvider.validation.generic": "请检查服务商设置后重试。",
 
+  "errors.auth.notConfigured":
+    "当前构建未配置账号登录。本地写作功能仍可正常使用。",
+  "errors.auth.invalidCredentials": "邮箱或密码不正确。",
+  "errors.auth.emailNotConfirmed":
+    "请先验证邮箱后再登录。请检查收件箱中的验证链接。",
+  "errors.auth.emailAlreadyRegistered":
+    "该邮箱已注册。请直接登录，或使用其他邮箱。",
+  "errors.auth.rateLimited": "尝试过于频繁，请稍后再试。",
+  "errors.auth.networkError":
+    "无法连接账号服务。请检查网络后重试。",
+  "errors.auth.serverError": "账号服务返回错误，请稍后再试。",
+  "errors.auth.keyringUnavailable":
+    "系统凭据存储不可用，无法安全保存账号会话。",
+  "errors.auth.sessionPersistFailed":
+    "本次已登录，但无法将登录状态保存到本机。",
+  "errors.auth.sessionInvalid": "账号会话已失效，请重新登录。",
+  "errors.auth.weakPassword":
+    "请使用更强的密码：至少 8 个字符，且同时包含英文字母和数字。",
+  "errors.auth.invalidOtp":
+    "验证码无效或已过期。请重新获取后再试。",
+
   "settings.data.restoreConfirm":
     "恢复将用所选备份替换当前本地数据库。切换前 OPALUS 会创建当前数据库的安全副本。若不确定，请先备份当前数据。是否继续？",
   "settings.data.restoreSuccess":
@@ -146,8 +167,96 @@ export const zhHans: Record<MessageKey, string> = {
   "settings.nav.editor": "编辑器",
   "settings.nav.workspace": "工作区",
   "settings.nav.ai": "AI 与 Agent",
+  "settings.nav.account": "账号",
   "settings.nav.data": "数据",
   "settings.nav.about": "关于",
+
+  "settings.account.title": "OPALUS 账号",
+  "settings.account.description":
+    "可选身份，用于未来的云端功能。本地写作不需要账号。",
+  "settings.account.loading": "正在加载账号…",
+  "settings.account.retry": "重试",
+  "settings.account.working": "处理中…",
+  "settings.account.notConfigured":
+    "当前构建未配置账号功能。本地写作仍可完整使用。",
+  "settings.account.signedOut.note":
+    "项目、章节、知识库和 Agent 保存在本机。云同步与云备份尚未提供。",
+  "settings.account.actions.label": "操作",
+  "settings.account.status.label": "状态",
+  "settings.account.status.signedOut": "未登录",
+  "settings.account.status.signedIn": "已登录",
+  "settings.account.email": "邮箱",
+  "settings.account.emailUnknown": "未知",
+  "settings.account.password": "密码",
+  "settings.account.confirmPassword": "确认密码",
+  "settings.account.keyringUnavailableHint":
+    "系统凭据存储不可用，因此无法在本机保存账号登录。",
+  "settings.account.session.label": "会话",
+  "settings.account.session.signedOut": "已退出",
+  "settings.account.session.valid": "会话有效",
+  "settings.account.session.expiring": "会话即将过期",
+  "settings.account.session.refreshing": "正在刷新会话…",
+  "settings.account.session.networkError":
+    "无法向账号服务确认会话。本地数据未被修改。",
+  "settings.account.session.invalid": "会话无效",
+  "settings.account.session.keyringUnavailable": "凭据存储不可用",
+  "settings.account.session.persistFailed": "会话未能写入凭据存储",
+  "settings.account.signIn.action": "登录",
+  "settings.account.signIn.title": "登录",
+  "settings.account.signIn.submit": "登录",
+  "settings.account.signIn.success": "已登录。",
+  "settings.account.signUp.action": "创建账号",
+  "settings.account.signUp.title": "创建账号",
+  "settings.account.signUp.submit": "创建账号",
+  "settings.account.signUp.successSignedIn": "账号已创建并登录。",
+  "settings.account.pending.title": "请验证邮箱",
+  "settings.account.pending.body":
+    "我们已向 {email} 发送确认链接。请在浏览器中打开链接以完成注册。若打开后显示无法访问，验证仍可能已成功——请回到此处直接登录。",
+  "settings.account.pending.smtpNote":
+    "邮件送达取决于账号服务的邮件配置。在自定义 SMTP 配置完成前，部分邮箱可能收不到验证信。",
+  "settings.account.pending.resend": "重新发送验证邮件",
+  "settings.account.pending.resendOk":
+    "若该邮箱可接收邮件，验证信已发送。",
+  "settings.account.pending.backToSignIn": "返回登录",
+  "settings.account.forgot.action": "忘记密码？",
+  "settings.account.forgot.title": "重置密码",
+  "settings.account.forgot.body":
+    "输入邮箱后，我们将发送可在 OPALUS 内使用的验证码（不必依赖浏览器跳转页）。",
+  "settings.account.forgot.submit": "发送验证码",
+  "settings.account.forgot.sent":
+    "若该邮箱可接收邮件，重置验证码已发送。请在下方输入验证码。",
+  "settings.account.forgot.otpHint":
+    "请使用重置邮件中的数字验证码。在 Supabase 的「Reset password」邮件模板中需包含 {{ .Token }}。",
+  "settings.account.reset.title": "设置新密码",
+  "settings.account.reset.otp": "验证码",
+  "settings.account.reset.submit": "更新密码并登录",
+  "settings.account.reset.success": "密码已更新，你已登录。",
+  "settings.account.reset.backToForgot": "重新发送验证码",
+  "settings.account.changePassword.action": "修改密码",
+  "settings.account.changePassword.title": "修改密码",
+  "settings.account.changePassword.current": "当前密码",
+  "settings.account.changePassword.next": "新密码",
+  "settings.account.changePassword.submit": "保存新密码",
+  "settings.account.changePassword.success": "密码已更新。",
+  "settings.account.persistRetry.action": "重试保存会话",
+  "settings.account.persistRetry.success": "会话已保存到本机。",
+  "settings.account.persistRetry.failed":
+    "仍无法将会话写入凭据存储。当前应用会话内可继续使用，请稍后重试或退出登录。",
+  "settings.account.signOut.action": "退出登录",
+  "settings.account.signOut.success": "已退出登录。",
+  "settings.account.signOut.remoteFailedLocalOk":
+    "已在本机退出登录。远程退出请求未完成。",
+  "settings.account.signOut.localClearFailed":
+    "未能完全清除本机保存的会话。界面已显示为未登录，但凭据可能仍残留。",
+  "settings.account.validation.emailInvalid": "请输入有效的邮箱地址。",
+  "settings.account.validation.passwordRequired": "请输入密码。",
+  "settings.account.validation.passwordTooShort": "密码至少需要 8 个字符。",
+  "settings.account.validation.passwordNeedsLetterAndDigit":
+    "密码必须同时包含英文字母和数字。",
+  "settings.account.validation.passwordMismatch": "两次输入的密码不一致。",
+  "settings.account.validation.passwordUnchanged":
+    "新密码不能与当前密码相同。",
+  "settings.account.validation.otpRequired": "请输入验证码。",
 
   "settings.general.title": "通用",
   "settings.general.description": "主题与界面语言。",
@@ -448,6 +557,12 @@ export const zhHans: Record<MessageKey, string> = {
   "agent.chapterAttach.max": "最多可挂载 {max} 个章节。",
   "agent.chapterAttach.duplicate": "该章节已挂载。",
   "agent.chapterAttach.ariaChip": "已挂载章节：{title}",
+  "agent.knowledgeAttach.addCurrent": "挂上当前知识条目",
+  "agent.knowledgeAttach.open": "打开",
+  "agent.knowledgeAttach.remove": "移除",
+  "agent.knowledgeAttach.max": "最多可挂载 {max} 个知识条目。",
+  "agent.knowledgeAttach.duplicate": "该知识条目已挂载。",
+  "agent.knowledgeAttach.ariaChip": "已挂载知识条目：{title}",
   "agent.workspace.clearTranscript": "删除会话",
   "agent.workspace.clearTranscriptTitle": "删除当前会话？",
   "agent.workspace.clearTranscriptMessage":

@@ -32,7 +32,8 @@ export type IconName =
   | "grip"
   | "paperclip"
   | "download"
-  | "upload";
+  | "upload"
+  | "user";
 
 type IconProps = {
   name: IconName;
@@ -196,6 +197,12 @@ const PATHS: Record<IconName, ReactElement> = {
       <path d="M12 20V10" />
       <path d="m8 14 4-4 4 4" />
       <path d="M5 6h14" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8" r="3.25" />
+      <path d="M5.5 19.5c1.6-3.2 4-4.8 6.5-4.8s4.9 1.6 6.5 4.8" />
     </>
   ),
 };

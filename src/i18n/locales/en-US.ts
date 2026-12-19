@@ -99,6 +99,31 @@ export const enUS = {
   "errors.aiProvider.validation.generic":
     "Check the provider settings and try again.",
 
+  "errors.auth.notConfigured":
+    "Account sign-in is not configured in this build. Local writing still works without an account.",
+  "errors.auth.invalidCredentials":
+    "That email or password is incorrect.",
+  "errors.auth.emailNotConfirmed":
+    "Confirm your email before signing in. Check your inbox for the verification link.",
+  "errors.auth.emailAlreadyRegistered":
+    "An account with this email already exists. Sign in, or use a different email.",
+  "errors.auth.rateLimited":
+    "Too many attempts. Wait a moment and try again.",
+  "errors.auth.networkError":
+    "Could not reach the account service. Check your network and try again.",
+  "errors.auth.serverError":
+    "The account service returned an error. Try again later.",
+  "errors.auth.keyringUnavailable":
+    "This computer’s credential store is unavailable, so account sessions cannot be saved securely.",
+  "errors.auth.sessionPersistFailed":
+    "Signed in for this session, but the login could not be saved on this computer.",
+  "errors.auth.sessionInvalid":
+    "Your account session is no longer valid. Sign in again.",
+  "errors.auth.weakPassword":
+    "Choose a stronger password: at least 8 characters with both letters and numbers.",
+  "errors.auth.invalidOtp":
+    "That verification code is invalid or expired. Request a new one and try again.",
+
   "settings.data.restoreConfirm":
     "Restore will replace your current local database with the selected backup. OPALUS creates a safety copy of the current database before switching. Back up your current data first if you are unsure. Continue?",
   "settings.data.restoreSuccess":
@@ -170,8 +195,99 @@ export const enUS = {
   "settings.nav.editor": "Editor",
   "settings.nav.workspace": "Workspace",
   "settings.nav.ai": "AI & Agent",
+  "settings.nav.account": "Account",
   "settings.nav.data": "Data",
   "settings.nav.about": "About",
+
+  "settings.account.title": "OPALUS Account",
+  "settings.account.description":
+    "Optional identity for future cloud features. Local writing does not require an account.",
+  "settings.account.loading": "Loading account…",
+  "settings.account.retry": "Retry",
+  "settings.account.working": "Working…",
+  "settings.account.notConfigured":
+    "Account features are not configured in this build. Local writing remains fully available.",
+  "settings.account.signedOut.note":
+    "Projects, chapters, knowledge, and Agent stay on this computer. Cloud sync and cloud backup are not available yet.",
+  "settings.account.actions.label": "Actions",
+  "settings.account.status.label": "Status",
+  "settings.account.status.signedOut": "Not signed in",
+  "settings.account.status.signedIn": "Signed in",
+  "settings.account.email": "Email",
+  "settings.account.emailUnknown": "Unknown",
+  "settings.account.password": "Password",
+  "settings.account.confirmPassword": "Confirm password",
+  "settings.account.keyringUnavailableHint":
+    "The system credential store is unavailable, so account sign-in cannot be saved on this device.",
+  "settings.account.session.label": "Session",
+  "settings.account.session.signedOut": "Signed out",
+  "settings.account.session.valid": "Session valid",
+  "settings.account.session.expiring": "Session expiring soon",
+  "settings.account.session.refreshing": "Refreshing session…",
+  "settings.account.session.networkError":
+    "Could not confirm the session with the account service. Local data was not changed.",
+  "settings.account.session.invalid": "Session invalid",
+  "settings.account.session.keyringUnavailable":
+    "Credential store unavailable",
+  "settings.account.session.persistFailed":
+    "Session could not be saved to the credential store",
+  "settings.account.signIn.action": "Sign in",
+  "settings.account.signIn.title": "Sign in",
+  "settings.account.signIn.submit": "Sign in",
+  "settings.account.signIn.success": "Signed in.",
+  "settings.account.signUp.action": "Create account",
+  "settings.account.signUp.title": "Create account",
+  "settings.account.signUp.submit": "Create account",
+  "settings.account.signUp.successSignedIn": "Account created and signed in.",
+  "settings.account.pending.title": "Verify your email",
+  "settings.account.pending.body":
+    "We sent a confirmation link to {email}. Open the link in your browser to finish creating your account. If the page that opens cannot load, verification may still have succeeded—return here and sign in.",
+  "settings.account.pending.smtpNote":
+    "Delivery depends on the account service email settings. Some inboxes may not receive mail until custom SMTP is configured.",
+  "settings.account.pending.resend": "Resend verification email",
+  "settings.account.pending.resendOk":
+    "If the address can receive mail, a verification message was sent.",
+  "settings.account.pending.backToSignIn": "Back to sign in",
+  "settings.account.forgot.action": "Forgot password?",
+  "settings.account.forgot.title": "Reset password",
+  "settings.account.forgot.body":
+    "Enter your email. We will send a verification code you can use in OPALUS (not the browser redirect).",
+  "settings.account.forgot.submit": "Send code",
+  "settings.account.forgot.sent":
+    "If that address can receive mail, a reset code was sent. Enter the code below.",
+  "settings.account.forgot.otpHint":
+    "Use the numeric code from the reset email. In Supabase, the Reset password template should include {{ .Token }}.",
+  "settings.account.reset.title": "Set a new password",
+  "settings.account.reset.otp": "Verification code",
+  "settings.account.reset.submit": "Update password and sign in",
+  "settings.account.reset.success": "Password updated. You are signed in.",
+  "settings.account.reset.backToForgot": "Resend code",
+  "settings.account.changePassword.action": "Change password",
+  "settings.account.changePassword.title": "Change password",
+  "settings.account.changePassword.current": "Current password",
+  "settings.account.changePassword.next": "New password",
+  "settings.account.changePassword.submit": "Save new password",
+  "settings.account.changePassword.success": "Password updated.",
+  "settings.account.persistRetry.action": "Retry saving session",
+  "settings.account.persistRetry.success": "Session saved on this device.",
+  "settings.account.persistRetry.failed":
+    "Still could not save the session to the credential store. You can keep working in this app session, then try again or sign out.",
+  "settings.account.signOut.action": "Sign out",
+  "settings.account.signOut.success": "Signed out.",
+  "settings.account.signOut.remoteFailedLocalOk":
+    "Signed out on this device. The remote sign-out request did not complete.",
+  "settings.account.signOut.localClearFailed":
+    "Could not fully clear the saved session on this device. You appear signed out here, but a saved credential may remain.",
+  "settings.account.validation.emailInvalid": "Enter a valid email address.",
+  "settings.account.validation.passwordRequired": "Enter a password.",
+  "settings.account.validation.passwordTooShort":
+    "Password must be at least 8 characters.",
+  "settings.account.validation.passwordNeedsLetterAndDigit":
+    "Password must include both letters and numbers.",
+  "settings.account.validation.passwordMismatch": "Passwords do not match.",
+  "settings.account.validation.passwordUnchanged":
+    "New password must be different from the current password.",
+  "settings.account.validation.otpRequired": "Enter the verification code.",
 
   "settings.general.title": "General",
   "settings.general.description": "Theme and interface language.",
@@ -485,6 +601,12 @@ export const enUS = {
   "agent.chapterAttach.max": "You can attach up to {max} chapters.",
   "agent.chapterAttach.duplicate": "That chapter is already attached.",
   "agent.chapterAttach.ariaChip": "Attached chapter: {title}",
+  "agent.knowledgeAttach.addCurrent": "Add current knowledge entry",
+  "agent.knowledgeAttach.open": "Open",
+  "agent.knowledgeAttach.remove": "Remove",
+  "agent.knowledgeAttach.max": "You can attach up to {max} knowledge entries.",
+  "agent.knowledgeAttach.duplicate": "That knowledge entry is already attached.",
+  "agent.knowledgeAttach.ariaChip": "Attached knowledge entry: {title}",
   "agent.workspace.clearTranscript": "Delete chat",
   "agent.workspace.clearTranscriptTitle": "Delete this chat?",
   "agent.workspace.clearTranscriptMessage":

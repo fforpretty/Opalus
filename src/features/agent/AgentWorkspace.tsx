@@ -56,6 +56,7 @@ import {
   clearAllChapterAttaches,
   clearChapterAttaches,
   getChapterAttaches,
+  resolveFocusedChaptersForSubmit,
   MAX_AGENT_CHAPTER_ATTACHES,
   removeChapterAttach,
   removeChapterAttachEverywhere,
@@ -63,6 +64,19 @@ import {
   tryAttachChapter,
   type AgentChapterAttach,
 } from "./agentChapterAttach";
+import { messageImpliesOpenDocumentContext } from "./agentImplicitContext";
+import {
+  clearAllKnowledgeAttaches,
+  clearKnowledgeAttaches,
+  getKnowledgeAttaches,
+  MAX_AGENT_KNOWLEDGE_ATTACHES,
+  removeKnowledgeAttach,
+  removeKnowledgeAttachEverywhere,
+  resolveFocusedEntriesForSubmit,
+  subscribeKnowledgeAttaches,
+  tryAttachKnowledgeEntry,
+  type AgentKnowledgeAttach,
+} from "./agentKnowledgeAttach";
 import {
   clearAllTextAttaches,
   clearTextAttaches,
@@ -106,6 +120,8 @@ type AgentWorkspaceProps = {
   restoreGeneration?: number;
   /** Currently open Writing chapter, if any. */
   currentWritingChapter?: AgentChapterAttach | null;
+  /** Currently open Knowledge entry, if any. */
+  currentKnowledgeEntry?: AgentKnowledgeAttach | null;
   /** Optional Agent-bound project for focus attribution (may be null). */
   boundProjectId?: string | null;
   onOpenWritingProject: (projectId: string) => Promise<boolean>;
@@ -123,6 +139,7 @@ export const AgentWorkspace = forwardRef<
   {
     restoreGeneration = 0,
     currentWritingChapter = null,
+    currentKnowledgeEntry = null,
     boundProjectId = null,
     onOpenWritingProject,
     onOpenChapter,
@@ -174,6 +191,12 @@ export const AgentWorkspace = forwardRef<
   const [chapterAttachError, setChapterAttachError] = useState<string | null>(
     null,
   );
+  const [knowledgeAttaches, setKnowledgeAttaches] = useState<
+    AgentKnowledgeAttach[]
+  >([]);
+  const [knowledgeAttachError, setKnowledgeAttachError] = useState<
+    string | null
+  >(null);
   const [textAttaches, setTextAttaches] = useState<AgentTextAttach[]>([]);
   const [textAttachError, setTextAttachError] = useState<string | null>(null);
   const [rewindNotice, setRewindNotice] = useState<string | null>(null);
@@ -228,6 +251,34 @@ export const AgentWorkspace = forwardRef<
       return false;
     }
     return applyAttachResult(tryAttachChapter(sessionId, chapter));
+  }
+
+  function applyKnowledgeAttachResult(
+    result: ReturnType<typeof tryAttachKnowledgeEntry>,
+  ): boolean {
+    setKnowledgeAttaches(result.attaches);
+    if (result.ok) {
+      setKnowledgeAttachError(null);
+      return true;
+    }
+    if (result.reason === "max") {
+      setKnowledgeAttachError(
+        t("agent.knowledgeAttach.max", {
+          max: String(MAX_AGENT_KNOWLEDGE_ATTACHES),
+        }),
+      );
+    } else if (result.reason === "duplicate") {
+      setKnowledgeAttachError(t("agent.knowledgeAttach.duplicate"));
+    }
+    return false;
+  }
+
+  function attachKnowledgeToActive(entry: AgentKnowledgeAttach): boolean {
+    const sessionId = activeSessionIdRef.current;
+    if (!sessionId) {
+      return false;
+    }
+    return applyKnowledgeAttachResult(tryAttachKnowledgeEntry(sessionId, entry));
   }
 
   function attachTextToActive(input: {
@@ -294,13 +345,16 @@ export const AgentWorkspace = forwardRef<
     const sync = () => {
       const sessionId = activeSessionIdRef.current;
       setChapterAttaches(sessionId ? getChapterAttaches(sessionId) : []);
+      setKnowledgeAttaches(sessionId ? getKnowledgeAttaches(sessionId) : []);
       setTextAttaches(sessionId ? getTextAttaches(sessionId) : []);
     };
     sync();
     const unsubChapters = subscribeChapterAttaches(sync);
+    const unsubKnowledge = subscribeKnowledgeAttaches(sync);
     const unsubText = subscribeTextAttaches(sync);
     return () => {
       unsubChapters();
+      unsubKnowledge();
       unsubText();
     };
   }, [activeSessionId]);
@@ -415,9 +469,12 @@ export const AgentWorkspace = forwardRef<
       try {
         await agentNotifyRestoreSucceeded();
         clearAllChapterAttaches();
+        clearAllKnowledgeAttaches();
         clearAllTextAttaches();
         setChapterAttaches([]);
         setChapterAttachError(null);
+        setKnowledgeAttaches([]);
+        setKnowledgeAttachError(null);
         setTextAttaches([]);
         setTextAttachError(null);
         setStagedImport(null);
@@ -699,11 +756,28 @@ export const AgentWorkspace = forwardRef<
       setTextAttaches([]);
       setTextAttachError(null);
     }
-    const focusedChapters = getChapterAttaches(sessionId);
-    if (focusedChapters.length > 0 || chapterAttaches.length > 0) {
+    // Only fall back to the open document when the prompt seems to refer to it
+    // and the user did not attach that kind of context chip.
+    const impliesOpenDoc = messageImpliesOpenDocumentContext(trimmed);
+    const attachedChapters = getChapterAttaches(sessionId);
+    const focusedChapters = resolveFocusedChaptersForSubmit(
+      attachedChapters,
+      impliesOpenDoc ? currentWritingChapter : null,
+    );
+    if (attachedChapters.length > 0 || chapterAttaches.length > 0) {
       clearChapterAttaches(sessionId);
       setChapterAttaches([]);
       setChapterAttachError(null);
+    }
+    const attachedEntries = getKnowledgeAttaches(sessionId);
+    const focusedEntries = resolveFocusedEntriesForSubmit(
+      attachedEntries,
+      impliesOpenDoc ? currentKnowledgeEntry : null,
+    );
+    if (attachedEntries.length > 0 || knowledgeAttaches.length > 0) {
+      clearKnowledgeAttaches(sessionId);
+      setKnowledgeAttaches([]);
+      setKnowledgeAttachError(null);
     }
     if (stagedImport) {
       setStagedImport(null);
@@ -763,6 +837,7 @@ export const AgentWorkspace = forwardRef<
           sessionId,
           userMessage,
           focusedChapterIds: focusedChapters.map((item) => item.chapterId),
+          focusedEntryIds: focusedEntries.map((item) => item.entryId),
           allowRelationshipWrites: getAgentAllowRelationshipWrites(),
         });
         polling = false;
@@ -870,6 +945,17 @@ export const AgentWorkspace = forwardRef<
           setChapterAttaches(
             activeSessionIdRef.current
               ? getChapterAttaches(activeSessionIdRef.current)
+              : [],
+          );
+        }
+      }
+      if (proposal.tool_id === "delete_knowledge_entry") {
+        const preview = proposal.preview as { entry_id?: string } | null;
+        if (preview?.entry_id) {
+          removeKnowledgeAttachEverywhere(preview.entry_id);
+          setKnowledgeAttaches(
+            activeSessionIdRef.current
+              ? getKnowledgeAttaches(activeSessionIdRef.current)
               : [],
           );
         }
@@ -1136,6 +1222,7 @@ export const AgentWorkspace = forwardRef<
 
         <form className="agent-workspace__footer" onSubmit={handleSubmit}>
           {chapterAttaches.length > 0 ||
+          knowledgeAttaches.length > 0 ||
           textAttaches.length > 0 ||
           stagedImport != null ? (
             <div className="agent-chapter-attach">
@@ -1174,6 +1261,43 @@ export const AgentWorkspace = forwardRef<
                           removeChapterAttach(activeSessionId, item.chapterId),
                         );
                         setChapterAttachError(null);
+                      }}
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+                {knowledgeAttaches.map((item) => (
+                  <li
+                    key={`entry-${item.entryId}`}
+                    className="agent-chapter-attach__chip"
+                    aria-label={t("agent.knowledgeAttach.ariaChip", {
+                      title: item.title,
+                    })}
+                  >
+                    <button
+                      type="button"
+                      className="agent-chapter-attach__chip-title"
+                      title={t("agent.knowledgeAttach.open")}
+                      onClick={() => {
+                        void onOpenKnowledgeEntry(item.projectId, item.entryId);
+                      }}
+                    >
+                      {item.title}
+                    </button>
+                    <button
+                      type="button"
+                      className="agent-chapter-attach__chip-remove"
+                      title={t("agent.knowledgeAttach.remove")}
+                      aria-label={t("agent.knowledgeAttach.remove")}
+                      onClick={() => {
+                        if (!activeSessionId) {
+                          return;
+                        }
+                        setKnowledgeAttaches(
+                          removeKnowledgeAttach(activeSessionId, item.entryId),
+                        );
+                        setKnowledgeAttachError(null);
                       }}
                     >
                       ×
@@ -1250,6 +1374,9 @@ export const AgentWorkspace = forwardRef<
           {chapterAttachError ? (
             <p className="status status--error">{chapterAttachError}</p>
           ) : null}
+          {knowledgeAttachError ? (
+            <p className="status status--error">{knowledgeAttachError}</p>
+          ) : null}
           {textAttachError ? (
             <p className="status status--error">{textAttachError}</p>
           ) : null}
@@ -1278,6 +1405,7 @@ export const AgentWorkspace = forwardRef<
                         projectId:
                           boundProjectIdRef.current ??
                           currentWritingChapter?.projectId ??
+                          currentKnowledgeEntry?.projectId ??
                           null,
                         entityId: sessionId,
                         previousContent: previous,
@@ -1304,6 +1432,20 @@ export const AgentWorkspace = forwardRef<
                   aria-label={t("agent.chapterAttach.addCurrent")}
                   onClick={() => {
                     attachChapterToActive(currentWritingChapter);
+                  }}
+                >
+                  <Icon name="plus" size={16} />
+                </button>
+              ) : null}
+              {currentKnowledgeEntry ? (
+                <button
+                  type="button"
+                  className="agent-workspace__icon-btn"
+                  disabled={!activeSessionId}
+                  title={t("agent.knowledgeAttach.addCurrent")}
+                  aria-label={t("agent.knowledgeAttach.addCurrent")}
+                  onClick={() => {
+                    attachKnowledgeToActive(currentKnowledgeEntry);
                   }}
                 >
                   <Icon name="plus" size={16} />

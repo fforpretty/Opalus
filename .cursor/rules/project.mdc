@@ -22,7 +22,8 @@ application for individual writers.
 
 # Scope
 - Windows desktop first.
-- No user accounts in MVP.
+- Optional account identity is allowed (ADR-034); core writing
+  and knowledge must work without signing in.
 - No cloud synchronization in MVP.
 - Do not implement features outside the agreed roadmap
   without discussing them first.

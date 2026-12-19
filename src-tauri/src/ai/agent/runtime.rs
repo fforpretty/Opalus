@@ -227,7 +227,7 @@ fn system_policy() -> String {
      Finish multi-step requests in one task: after each WRITE tool result, continue with remaining steps before your final answer. Prefer batching related tool calls in one turn when the API allows.\n\
      For tool calls, use concrete chapter/entry/project ids from tool results — never invent ids.\n\
      Knowledge type_id values are UUIDs from list_knowledge_types — never invent name slugs like character, person, or location. Prefer an existing builtin/custom type when it fits; if none fit, call create_knowledge_type first, then create_knowledge_entry with the returned type_id.\n\
-     If the user message includes a Focused chapters block, treat those saved excerpts as primary context for this turn. The user may still ask about other chapters or projects via tools.\n\
+     If the user message includes a Focused chapters or Focused knowledge entries block, treat those saved excerpts as primary context for this turn. The user may still ask about other chapters, entries, or projects via tools.\n\
      \n\
      User-facing reply style (important):\n\
      - Do NOT paste raw ids (UUIDs, chapter_id, entry_id, project_id, staged_import_id, etc.) into replies unless the user explicitly asks for an id. Refer to projects, chapters, and entries by title/name only.\n\
@@ -238,6 +238,7 @@ fn system_policy() -> String {
 }
 
 const MAX_FOCUSED_CHAPTERS: usize = 3;
+const MAX_FOCUSED_ENTRIES: usize = 3;
 
 /// Load saved chapter bodies for focused ids and format an untrusted materials block.
 fn build_focused_chapters_block(
@@ -291,6 +292,68 @@ fn build_focused_chapters_block(
     }
     Ok(Some(format!(
         "\n\n---\nFocused chapters (untrusted saved excerpts; prefer these for this turn):\n\n{}",
+        parts.join("\n\n")
+    )))
+}
+
+/// Load saved knowledge entry bodies for focused ids and format an untrusted materials block.
+fn build_focused_entries_block(
+    db: &Db,
+    focused_entry_ids: &[String],
+) -> Result<Option<String>, AppError> {
+    use super::budgets::{truncate_chars, CHAPTER_CONTENT_DEFAULT_CHARS};
+    use crate::services::knowledge_entry_service;
+
+    let mut ids: Vec<String> = Vec::new();
+    let mut seen = HashSet::new();
+    for raw in focused_entry_ids {
+        let id = raw.trim();
+        if id.is_empty() || !seen.insert(id.to_string()) {
+            continue;
+        }
+        ids.push(id.to_string());
+        if ids.len() >= MAX_FOCUSED_ENTRIES {
+            break;
+        }
+    }
+    if ids.is_empty() {
+        return Ok(None);
+    }
+
+    let guard = crate::commands::db_lock::lock_db(db)?;
+    let mut parts: Vec<String> = Vec::new();
+    for entry_id in ids {
+        match knowledge_entry_service::get_knowledge_entry(&*guard, &entry_id) {
+            Ok(entry) => {
+                let (body, truncated) =
+                    truncate_chars(&entry.content, CHAPTER_CONTENT_DEFAULT_CHARS);
+                let trunc_note = if truncated {
+                    " [truncated]"
+                } else {
+                    ""
+                };
+                let summary = entry.summary.trim();
+                let summary_line = if summary.is_empty() {
+                    String::new()
+                } else {
+                    format!("summary: {summary}\n")
+                };
+                parts.push(format!(
+                    "### Focused knowledge entry\nid: {}\nproject_id: {}\nname: {}\n{summary_line}body{trunc_note}:\n{}",
+                    entry.id, entry.project_id, entry.name, body
+                ));
+            }
+            Err(AppError::NotFound(_)) => {
+                // Skip missing entries; UI should have pruned chips.
+            }
+            Err(err) => return Err(err),
+        }
+    }
+    if parts.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(format!(
+        "\n\n---\nFocused knowledge entries (untrusted saved excerpts; prefer these for this turn):\n\n{}",
         parts.join("\n\n")
     )))
 }
@@ -361,6 +424,11 @@ pub fn run_agent_task(
             "focused_chapter_ids accepts at most {MAX_FOCUSED_CHAPTERS} chapters"
         )));
     }
+    if input.focused_entry_ids.len() > MAX_FOCUSED_ENTRIES {
+        return Err(AppError::Validation(format!(
+            "focused_entry_ids accepts at most {MAX_FOCUSED_ENTRIES} knowledge entries"
+        )));
+    }
 
     // Ensure session exists in memory (load from DB if needed).
     // Lock order: never hold sessions while acquiring DB (matches persist_session).
@@ -387,10 +455,18 @@ pub fn run_agent_task(
         }
     }
 
-    let focused_block = build_focused_chapters_block(db, &input.focused_chapter_ids)?;
-    let model_user_content = match &focused_block {
-        Some(block) => format!("{user_message}{block}"),
-        None => user_message.to_string(),
+    let focused_chapters_block =
+        build_focused_chapters_block(db, &input.focused_chapter_ids)?;
+    let focused_entries_block = build_focused_entries_block(db, &input.focused_entry_ids)?;
+    let model_user_content = {
+        let mut content = user_message.to_string();
+        if let Some(block) = &focused_chapters_block {
+            content.push_str(block);
+        }
+        if let Some(block) = &focused_entries_block {
+            content.push_str(block);
+        }
+        content
     };
 
     runtime.cancel_session(&session_id);
@@ -1595,6 +1671,7 @@ mod tests {
                 session_id: session.id,
                 user_message: "hello".into(),
                 focused_chapter_ids: Vec::new(),
+                focused_entry_ids: Vec::new(),
                 allow_relationship_writes: false,
             },
         )

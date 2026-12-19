@@ -40,6 +40,36 @@ export function getChapterAttaches(sessionId: string): AgentChapterAttach[] {
 }
 
 /**
+ * Chapters to inject on Agent submit. Explicit chips win; when none are
+ * attached, optionally fall back to the Writing chapter currently open
+ * (caller decides via `currentWritingChapter` — typically only when the
+ * prompt implies the open document and no chips were attached).
+ */
+export function resolveFocusedChaptersForSubmit(
+  attached: readonly AgentChapterAttach[],
+  currentWritingChapter: AgentChapterAttach | null | undefined,
+): AgentChapterAttach[] {
+  if (attached.length > 0) {
+    return [...attached];
+  }
+  if (!currentWritingChapter) {
+    return [];
+  }
+  const projectId = currentWritingChapter.projectId.trim();
+  const chapterId = currentWritingChapter.chapterId.trim();
+  if (!projectId || !chapterId) {
+    return [];
+  }
+  return [
+    {
+      projectId,
+      chapterId,
+      title: currentWritingChapter.title.trim() || chapterId,
+    },
+  ];
+}
+
+/**
  * Attach a chapter to the session. Cross-project attach replaces the list
  * with the new chapter (one project focus at a time). Max 3 chapters.
  */

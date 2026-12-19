@@ -38,6 +38,7 @@ export function agentStartTask(input: {
   sessionId: string;
   userMessage: string;
   focusedChapterIds?: string[];
+  focusedEntryIds?: string[];
   allowRelationshipWrites?: boolean;
 }): Promise<AgentTaskSnapshot> {
   return invokeCommand<AgentTaskSnapshot>("agent_start_task", {
@@ -45,6 +46,7 @@ export function agentStartTask(input: {
     sessionId: input.sessionId,
     userMessage: input.userMessage,
     focusedChapterIds: input.focusedChapterIds ?? [],
+    focusedEntryIds: input.focusedEntryIds ?? [],
     allowRelationshipWrites: input.allowRelationshipWrites ?? false,
   });
 }

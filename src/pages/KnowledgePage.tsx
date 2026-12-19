@@ -55,6 +55,10 @@ type KnowledgePageProps = {
   onProjectDeleted?: (deletedProjectId: string) => void;
   /** App-owned: notify only for explicit getProject NOT_FOUND. */
   onProjectNotFound?: (failedProjectId: string) => void;
+  /** Reports the open Knowledge entry for Agent context affordances. */
+  onKnowledgeEntryChange?: (
+    entry: { projectId: string; entryId: string; title: string } | null,
+  ) => void;
 };
 
 export function KnowledgePage({
@@ -66,6 +70,7 @@ export function KnowledgePage({
   onBindProjectToAgent,
   onProjectDeleted,
   onProjectNotFound,
+  onKnowledgeEntryChange,
 }: KnowledgePageProps) {
   const translate = useT();
   const [view, setView] = useState<View>(() =>
@@ -298,6 +303,7 @@ export function KnowledgePage({
           project={workspaceProject}
           initialEntryId={pendingEntryId}
           onInitialEntryApplied={() => setPendingEntryId(null)}
+          onKnowledgeEntryChange={onKnowledgeEntryChange}
           onBack={() => {
             setView({ kind: "list" });
             setPendingEntryId(null);

@@ -2,7 +2,7 @@
 
 **Audience:** Early Access users and contributors.
 
-OPALUS **v0.4.5 Early Access** is a **desktop writing and project knowledge application** for Windows. A Windows x64 installer (`OPALUS_0.4.5_x64-setup.exe`) is intended for distribution via this repository’s **GitHub Releases** once that Release is published. This is **not** a finished commercial product: there is **no code signing**, **no automatic updater**, and **no promise of production-grade support**.
+OPALUS **v0.5.0 Early Access** is a **desktop writing and project knowledge application** for Windows. A Windows x64 installer (`OPALUS_0.5.0_x64-setup.exe`) is intended for distribution via this repository’s **GitHub Releases** once that Release is published. This is **not** a finished commercial product: there is **no code signing**, **no automatic updater**, and **no promise of production-grade support**.
 
 This document lists capabilities that are **out of scope or unfinished today**. Do not treat roadmap ideas elsewhere in the repository as shipped features.
 
@@ -18,7 +18,7 @@ This document lists capabilities that are **out of scope or unfinished today**. 
 ## Cloud, accounts, and collaboration
 
 - **No cloud sync** and **no multi-device synchronization**.
-- **No user accounts** and no hosted backend for your writing data.
+- **Optional account identity** (sign-in / sign-up in Settings) does **not** host or sync your writing data; projects stay in the local SQLite database.
 - **No collaboration** or shared projects between people.
 
 ## Writing and editor

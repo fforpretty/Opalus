@@ -84,6 +84,7 @@ import {
 } from "../services/appData";
 import { restoreDatabase } from "../services/restore";
 import type { RestoreReport } from "../types/commands";
+import { AccountSettingsSection } from "./AccountSettingsSection";
 import { AiProviderSettingsSection } from "./AiProviderSettingsSection";
 import {
   defaultBackupFileName,
@@ -131,6 +132,7 @@ type SettingsSectionId =
   | "editor"
   | "workspace"
   | "ai"
+  | "account"
   | "data"
   | "about";
 
@@ -386,6 +388,7 @@ export function SettingsPage({
     { id: "editor", icon: "editor", labelKey: "settings.nav.editor" },
     { id: "workspace", icon: "panel", labelKey: "settings.nav.workspace" },
     { id: "ai", icon: "sparkles", labelKey: "settings.nav.ai" },
+    { id: "account", icon: "user", labelKey: "settings.nav.account" },
     { id: "data", icon: "database", labelKey: "settings.nav.data" },
     { id: "about", icon: "info", labelKey: "settings.nav.about" },
   ];
@@ -713,6 +716,15 @@ export function SettingsPage({
             </SettingsPanel>
           ) : null}
 
+          {section === "account" ? (
+            <SettingsPanel
+              title={t("settings.account.title")}
+              description={t("settings.account.description")}
+            >
+              <AccountSettingsSection />
+            </SettingsPanel>
+          ) : null}
+
           {section === "data" ? (
             <SettingsPanel
               title={t("settings.data.title")}
@@ -786,7 +798,7 @@ export function SettingsPage({
                 </div>
                 <div>
                   <dt>{t("settings.about.version")}</dt>
-                  <dd>0.4.5</dd>
+                  <dd>0.5.0</dd>
                 </div>
                 <div>
                   <dt>{t("settings.about.focus")}</dt>

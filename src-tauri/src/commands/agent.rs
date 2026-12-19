@@ -97,9 +97,11 @@ pub async fn agent_start_task(
     session_id: String,
     user_message: String,
     focused_chapter_ids: Option<Vec<String>>,
+    focused_entry_ids: Option<Vec<String>>,
     allow_relationship_writes: Option<bool>,
 ) -> Result<AgentTaskSnapshot, CommandError> {
     let focused = focused_chapter_ids.unwrap_or_default();
+    let focused_entries = focused_entry_ids.unwrap_or_default();
     let allow_rels = allow_relationship_writes.unwrap_or(false);
     let joined = tauri::async_runtime::spawn_blocking(move || {
         let db = app.state::<Db>();
@@ -114,6 +116,7 @@ pub async fn agent_start_task(
                 session_id,
                 user_message,
                 focused_chapter_ids: focused,
+                focused_entry_ids: focused_entries,
                 allow_relationship_writes: allow_rels,
             },
         )

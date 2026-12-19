@@ -1,3 +1,4 @@
+mod account;
 mod ai;
 mod commands;
 mod db;
@@ -18,6 +19,7 @@ use std::sync::{Arc, Mutex};
 
 use tauri::Manager;
 
+use crate::account::AccountAuthService;
 use crate::db::Db;
 use crate::diagnostics::{DiagEvent, TARGET_STARTUP};
 use crate::services::credential_store::CredentialStore;
@@ -44,6 +46,9 @@ pub fn run() {
                 path: db_path,
             });
             app.manage(CredentialStore::new());
+            // Soft account init: missing Supabase config / keyring issues never
+            // abort startup or touch SQLite.
+            app.manage(AccountAuthService::bootstrap());
             let import_staging = Arc::new(ImportStagingStore::new());
             import_staging::init_global(import_staging.clone());
             app.manage(import_staging);
@@ -52,6 +57,14 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::health::ping,
+            commands::auth::auth_get_account,
+            commands::auth::auth_sign_up,
+            commands::auth::auth_sign_in,
+            commands::auth::auth_resend_verification,
+            commands::auth::auth_sign_out,
+            commands::auth::auth_request_password_reset,
+            commands::auth::auth_reset_password_with_otp,
+            commands::auth::auth_change_password,
             commands::health::db_health,
             commands::app_data::get_app_data_info,
             commands::app_data::open_app_data_dir,

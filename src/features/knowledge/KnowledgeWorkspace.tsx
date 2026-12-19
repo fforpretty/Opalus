@@ -4,6 +4,7 @@ import { createDraftHistory } from "../../components/draftHistory";
 import { Icon } from "../../components/Icon";
 import type { TextEditHistoryControls } from "../../components/TextEditContextMenu";
 import { subscribeAgentDataChanged } from "../agent/agentDataChanged";
+import { removeKnowledgeAttachEverywhere } from "../agent/agentKnowledgeAttach";
 import {
   DEFAULT_WORKSPACE_PANE_DEFAULTS,
   KNOWLEDGE_DETAIL_OPEN_KEY,
@@ -134,6 +135,12 @@ type KnowledgeWorkspaceProps = {
   /** When set, select this entry after filters reset to all. */
   initialEntryId?: string | null;
   onInitialEntryApplied?: () => void;
+  /** Reports the open Knowledge entry for Agent context affordances. */
+  onKnowledgeEntryChange?: (entry: {
+    projectId: string;
+    entryId: string;
+    title: string;
+  } | null) => void;
 };
 
 type TypeDialogState =
@@ -187,13 +194,16 @@ export function KnowledgeWorkspace({
   onBack,
   initialEntryId = null,
   onInitialEntryApplied,
+  onKnowledgeEntryChange,
 }: KnowledgeWorkspaceProps) {
   const translate = useT();
   const projectWritable = project.status !== "archived";
   const initialEntryIdRef = useRef<string | null>(initialEntryId);
   const onInitialEntryAppliedRef = useRef(onInitialEntryApplied);
+  const onKnowledgeEntryChangeRef = useRef(onKnowledgeEntryChange);
   initialEntryIdRef.current = initialEntryId;
   onInitialEntryAppliedRef.current = onInitialEntryApplied;
+  onKnowledgeEntryChangeRef.current = onKnowledgeEntryChange;
 
   const [types, setTypes] = useState<KnowledgeType[]>([]);
   const [typesLoading, setTypesLoading] = useState(true);
@@ -465,6 +475,24 @@ export function KnowledgeWorkspace({
 
   dirtyRef.current = dirty;
   loadedEntryRef.current = loadedEntry;
+
+  useEffect(() => {
+    if (!loadedEntry) {
+      onKnowledgeEntryChangeRef.current?.(null);
+      return;
+    }
+    onKnowledgeEntryChangeRef.current?.({
+      projectId: project.id,
+      entryId: loadedEntry.id,
+      title: loadedEntry.name,
+    });
+  }, [project.id, loadedEntry]);
+
+  useEffect(() => {
+    return () => {
+      onKnowledgeEntryChangeRef.current?.(null);
+    };
+  }, []);
   draftRef.current = draft;
   selectedEntryIdRef.current = selectedEntryId;
   selectedTypeIdRef.current = selectedTypeId;
@@ -1487,6 +1515,7 @@ export function KnowledgeWorkspace({
     setActionError(null);
     try {
       await deleteKnowledgeEntry(id);
+      removeKnowledgeAttachEverywhere(id);
       setEntryDeleteConfirm({ kind: "closed" });
       if (selectedEntryIdRef.current === id) {
         clearSelection();
